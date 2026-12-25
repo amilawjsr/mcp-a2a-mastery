@@ -1,0 +1,288 @@
+@ table | 2 | The Captain's Table | What if a tool needs to ask you something halfway through? | mcp | cabin
+story: Dinner on the Flagship. A warehouse needs an answer from the captain, but warehouses are not allowed to knock on the cabin door. So it sends back a half-filled form, and the crew bring it in, fill it and return it.
+sum: Servers cannot start a conversation. When one needs input, it returns "input required" and the client tries again with the answer. Long jobs can report progress, be cancelled, or send news on a stream you asked for.
+
+# mrtr | Multi round-trip requests | MRTR, InputRequiredResult, input_required
+spot: the returned form
+def: A pattern where the server answers "I need more" and the client repeats the request with the missing answers added.
+why: A server that remembers nothing cannot sit and wait on an open line. Sending the unfinished work back solves it.
+mem: A form boomerangs into the dining room, hits the captain's soup, and yells "WHAT SIZE?" He writes "LARGE" and it flies out again.
+cmp: It is like a tax office returning your form with one box circled: fill it in and send it again.
+ex: A deploy tool returns "Which region?" and the retry includes "Frankfurt".
+ex: A database tool asks for approval before creating a costly project.
+ex: A tool asks two questions at once, and both answers go back together.
+org: It came with the 2026-07-28 revision and replaced the older way, where servers sent requests to clients over a stream that stayed open.
+dia: seq | You, Client, Server
+> Client>Server | deploy (id 1) | The client calls the tool.
+> Server>Client | input_required | The server says what it needs and adds sealed notes.
+> Client>You | Which region? | The app asks you.
+> You>Client | Frankfurt | You answer.
+> Client>Server | deploy + answer (id 2) | The client repeats the call with a new id, the answer and the notes.
+> Server>Client | complete | Any copy of the server can now finish.
+t: In a multi round-trip request, the server's reply has resultType "input_required".
+t: In a multi round-trip request, the retry must use a new request id.
+t: Multi round-trip requests work on tools/call, prompts/get and resources/read.
+t: In a multi round-trip request, the retry may land on a different copy of the server.
+t: Multi round-trip requests replaced server-started requests in the 2026-07-28 revision.
+f: In a multi round-trip request, the server calls the client. >> The server only replies. The client starts every exchange.
+f: The retry in a multi round-trip request uses the same id. >> It must use a new id, because it is a new request.
+f: "input_required" means the tool call failed. >> It means the job is not finished and needs an answer.
+f: A multi round-trip request needs one connection kept open throughout. >> Each step is a separate request. Nothing stays open.
+sc: A call comes back unfinished with a question. The app gets the answer and sends the whole call again.
+sc: Machine A asks for a missing size, and machine B finishes the job when the retry arrives.
+mc: Why is this pattern a good fit for servers that remember nothing? >> The retry brings back everything needed to continue >> The server saves the question in a session ;; The client keeps the line open ;; The model answers instead of the user >> The answers and the sealed notes travel with the retry.
+link: reqstate, elicit, stateless, inputreq
+not: elicit, reqstate
+src: M-mrtr, B-ga
+pic: letter, captain, clock
+
+# reqstate | Request state | requestState
+spot: the sealed pouch
+def: A sealed bundle of the server's own notes that the client must carry and hand back unchanged.
+why: The server forgets everything between requests, so it packs its working notes into the reply and gets them back later.
+mem: A warehouse hands you a locked pouch and says "Don't peek." It hums. When you bring it back, the warehouse suddenly remembers your birthday.
+cmp: It is like a doctor's sealed letter that you carry to the next clinic.
+ex: A tool that has done two of five steps packs "steps 1 and 2 done" into the bundle.
+ex: The server signs the bundle, so any change by the client is noticed.
+ex: A bundle more than ten minutes old is refused.
+org: It belongs to the same 2026-07-28 change that lets servers ask for input without holding a line open.
+dia: flow | The pouch's trip
+> The server packs its notes | It adds the user, the time and what was asked.
+> The server seals them | It signs or encrypts so that changes show.
+> The client carries it | The client must not open or edit it.
+> The client hands it back | It goes along with the retry, exactly as received.
+> The server checks the seal | Only then does it trust the notes.
+t: The client must return requestState exactly as it was received.
+t: The server must treat a returned requestState as something an attacker may have changed.
+t: A server can protect requestState with a signature or encryption.
+t: A good requestState is tied to one user, one request and a short time.
+t: The requestState value is opaque to the client.
+f: The client should read requestState to learn what to ask. >> It must not look inside. The questions are in inputRequests.
+f: requestState is safe because the server wrote it. >> It passed through the client, so it must be checked again.
+f: requestState is a session id. >> It carries the notes themselves. The server need not store anything.
+f: The client may tidy up requestState before returning it. >> It must be returned exactly as received.
+sc: A reply holds an unreadable blob. The app must hand it back untouched with the next try.
+sc: A server signs its own notes before giving them to the app, then checks the signature on return.
+link: mrtr, handles, hijack
+not: mrtr
+src: M-mrtr
+pic: chest, lock, letter
+
+# elicit | Elicitation | elicitation, form mode
+spot: the question bell
+def: A server's polite request for some information or a yes or no from the user, shown by the app.
+why: Tools often lack one small detail or need approval. Asking is better than guessing.
+mem: A bell rings and a tiny waiter slides under the door with a card: "Window or aisle? Or shall I go away?"
+cmp: It is like a waiter returning to ask, "How would you like that cooked?"
+ex: A booking tool asks for a seat type from a short list.
+ex: A database tool asks you to confirm before deleting 40 rows.
+ex: A flight tool asks whether you want the cheapest or the fastest.
+org: It was added in June 2025. Since July 2026 it travels inside multi round-trip requests.
+dia: gate
+> Did the user agree and answer? | accept: the answers are sent.
+> Did the user say no? | decline: the server should offer another way.
+> Did the user just close it? | cancel: no choice was made.
+> else | The app keeps waiting.
+t: An elicitation answer has one of three actions: accept, decline or cancel.
+t: Form elicitation supports only simple flat fields, such as text, numbers, yes or no, and choices.
+t: Servers must not use form elicitation to ask for passwords or other secrets.
+t: The app should show which server is asking in an elicitation.
+t: The user must always be able to decline an elicitation.
+f: In elicitation, "decline" and "cancel" mean the same. >> Decline is a clear no. Cancel means closed without choosing.
+f: Elicitation is how the model asks the server a question. >> It is the server asking the user, through the app.
+f: Form elicitation is a good way to ask for an API key. >> Secrets must never go through a form. URL mode exists for that.
+f: Form elicitation can use any deeply nested structure. >> Fields must be simple and flat, so any app can show them.
+sc: Halfway through a booking, a small form pops up: "Window or aisle?" It names the server that is asking.
+sc: A tool stops to get a clear yes before deleting forty rows.
+link: mrtr, elicurl, capabilities, consent
+not: mrtr, elicurl
+src: M-elic, M-chg
+pic: bell, card, penguin
+
+# elicurl | URL-mode elicitation | URL mode
+spot: the side door
+def: Sending the user to a web page to finish something private, so that the details never pass through the AI app.
+why: Passwords, payments and sign-ins must not travel through a chat app or be seen by a model.
+mem: The waiter points to a small side door with a velvet rope. "Whisper your secret in there," he says. The captain covers his ears and hums.
+cmp: It is like a shop sending you to the bank's own card machine instead of asking for your PIN aloud.
+ex: A server sends you to a sign-in page so it can reach your photo service.
+ex: A server opens a payment page, and the app never sees your card.
+ex: A server asks you to paste an API key on its own secure page.
+org: It arrived in November 2025. The change to requests that stand alone then altered how it is delivered in July 2026.
+dia: seq | You, App, Server, Web page
+> App>Server | connect photos | The app calls a tool.
+> Server>App | please visit this link | The server returns a web address.
+> App>You | open photos.example? | The app shows the full address and asks.
+> You>Web page | sign in | You deal with the page directly.
+> Web page>Server | done | The server learns the outcome by itself.
+> App>Server | try again | The app repeats the call.
+t: In URL-mode elicitation, the app must show the full web address before opening it.
+t: In URL-mode elicitation, the app must not open the page without the user's consent.
+t: In URL-mode elicitation, "accept" means the user agreed to open the page, not that they finished.
+t: URL-mode elicitation keeps secrets away from the app and the model.
+t: In URL-mode elicitation, the server must check that the same person starts and finishes.
+f: In URL-mode elicitation, "accept" proves that the payment went through. >> It only shows that the user agreed to open the page.
+f: URL-mode elicitation is how an app signs in to an MCP server. >> That is MCP authorization. This is for a server's dealings with other services.
+f: In URL-mode elicitation, the app may load the page early to save time. >> It must not fetch the page before the user agrees.
+f: URL-mode elicitation returns the password to the app. >> The app never sees it. That is the point.
+sc: A tool needs access to your photo account, so your browser opens that service's own sign-in page.
+sc: A payment is made on a separate secure page, and the chat app never sees the card number.
+mc: A server needs your secret key for another service. What should it use? >> A link to its own secure page >> A form with a "key" field ;; A normal chat message ;; A tool argument filled in by the model >> Secrets must never pass through the app or the model.
+link: elicit, authflow, inauth
+not: elicit
+src: M-elic, B-one
+pic: ladder, lock, captain
+
+# sampling | Sampling (deprecated) | sampling
+spot: the borrowed brain
+def: An older feature that let a server ask the app's own language model to write something for it.
+why: It let a server use a model without paying for one or holding a key, with the user kept in control.
+mem: A warehouse leans over at dinner and asks to borrow the captain's brain for a minute. He unscrews it. It is now marked "Please return by 2027".
+cmp: It is like a guest asking to use your phone to make a call.
+ex: A code server asked the app's model to summarise a long file.
+ex: A server hinted that speed mattered more than cleverness for the request.
+ex: A new server today calls a model maker's service directly instead.
+org: It was there from the start and gained tool use in November 2025. The July 2026 revision deprecated it, and the advice is to call model providers directly.
+dia: seq | You, App, Server
+> Server>App | please ask your model | The server returns a request for some text.
+> App>You | allow this? | The user can review or change it.
+> You>App | yes | The user agrees.
+> App>App | run the model | The app uses its own model.
+> App>Server | the text | The answer goes back with the retry.
+t: Sampling let a server use the language model that belongs to the app.
+t: Sampling is deprecated as of the 2026-07-28 revision.
+t: Servers that used sampling are advised to call model providers directly.
+t: In sampling, a server could state preferences for cost, speed and intelligence.
+t: Deprecated features such as sampling still work for at least twelve months.
+f: Sampling means testing a few tools at random. >> Here it means asking a model to generate text.
+f: Sampling was removed in the 2026-07-28 revision. >> It was deprecated. It still works, but new projects should avoid it.
+f: Sampling let the app use the server's model. >> It was the other way round: the server used the app's model.
+f: In sampling, the server could insist on one exact model. >> It could only give hints. The app chose.
+sc: A server with no model of its own asked the app to write a summary for it, with the user's approval.
+sc: An older server borrows the app's language model, and its builder is told to switch to a direct provider.
+link: mrtr, depr, rootslog
+not: rootslog, depr
+src: M-samp, M-dep
+pic: captain, magnet, clock
+
+# rootslog | Roots and logging (deprecated) | roots, logging
+spot: the retired bell and map
+def: Two older features on their way out: one told servers which folders matter, the other sent log messages to the app.
+why: They solved real needs, but simpler and more widely used methods now cover the same ground.
+mem: An old map and an old bell sit in deckchairs wearing sunglasses. A sign says "Retiring soon. Please bother someone else."
+cmp: They are like a fax machine that still works while everyone moves to email.
+ex: Instead of declaring folders, a tool now simply takes a folder as an argument.
+ex: A local server writes its logs to standard error, a plain side channel.
+ex: A remote server sends its records to OpenTelemetry, a common tracing standard.
+org: They were deprecated together with borrowed models in one proposal, SEP-2577, and can be removed no earlier than a revision released on or after 28 July 2027.
+dia: vs | Old feature | Use this now
+> Folders | roots/list | Tool arguments, addresses or settings
+> Logs, local | MCP logging | Standard error
+> Logs, remote | MCP logging | OpenTelemetry
+t: Roots and MCP logging are deprecated as of the 2026-07-28 revision.
+t: Roots told a server which folders were relevant, but did not enforce any limit.
+t: MCP logging used eight severity levels taken from the syslog standard.
+t: Local servers are now advised to log to standard error.
+t: Instead of roots, folders can be passed as tool arguments.
+f: Roots were a security wall around folders. >> They were guidance only. They did not block access.
+f: MCP logging had three levels: low, medium and high. >> It had eight, from debug to emergency.
+f: Roots and logging stopped working in July 2026. >> They are deprecated but still work for at least twelve months.
+f: Roots listed the servers an app could use. >> They listed folders, not servers.
+sc: A builder replaces a "relevant folders" feature with a simple folder argument on each tool.
+sc: A server's messages to engineers move out of the protocol and into standard error.
+link: sampling, depr, stdio
+not: sampling, depr
+src: M-dep
+pic: map, bell, umbrella
+
+# progress | Progress updates | progress, progressToken
+spot: the tide gauge
+def: Small notes that tell the caller how far a long request has got.
+why: Silence feels like failure. A moving number tells both the user and the app that work is still going on.
+mem: A tide gauge climbs a wall while a snail with a megaphone shouts "FORTY PERCENT! STILL A SNAIL!"
+cmp: It is like tracking a parcel: "sorted", "on the van", "two stops away".
+ex: An import reports 20 of 100, then 55 of 100, then 100 of 100.
+ex: A search says "Reading page 7" with no total, because the total is unknown.
+ex: An app shows a bar only because it asked for these notes.
+org: The readable message beside the number was added in March 2025.
+dia: seq | Client, Server
+> Client>Server | import (token: p1) | The client asks for updates by adding a token.
+> Server>Client | p1: 20 of 100 | The server sends a note with the same token.
+> Server>Client | p1: 70 of 100 | The number must go up each time.
+> Server>Client | result | When the result arrives, the notes stop.
+t: A client asks for progress updates by sending a progressToken.
+t: Each progress value must be greater than the one before it.
+t: The total in a progress update is optional.
+t: Progress updates must stop once the request is finished.
+t: A server may choose to send no progress updates at all.
+f: A server must send progress updates if it gets a token. >> It may send none.
+f: Progress values can go down if work is redone. >> The value must increase each time.
+f: Progress updates need a reply from the client. >> They are notifications, so nobody replies.
+f: Progress must be a percentage. >> It can be any growing number, with or without a total.
+sc: During a long import, the app receives "20 of 100", then "55 of 100", linked by a token it chose.
+sc: A bar fills up while a request is still running, before the final answer comes.
+link: cancel, taskext, streaming
+src: M-prog, M-chg
+pic: hourglass, trumpet, map
+
+# cancel | Cancellation | cancel
+spot: the emergency cord
+def: Telling the other side that an answer is no longer wanted, so it can stop working.
+why: People change their minds. Without a stop signal, work and money are wasted on answers nobody will read.
+mem: You pull a red cord. The kitchen freezes mid-pancake. One pancake is already in the air and lands on the captain anyway.
+cmp: It is like phoning a restaurant to call off your order: they stop cooking if it is not too late.
+ex: You press Stop during a long search, and the app closes the reply stream.
+ex: On a local server, the app sends a cancel message naming the request id.
+ex: The answer was already on its way, so the app quietly ignores it.
+org: The signal used to be one message everywhere. Since July 2026, closing the stream is the signal over the web.
+dia: vs | Local (stdio) | Web (HTTP)
+> The signal | A cancelled message | Closing the reply stream
+> Names the request? | Yes, by its id | No need: one stream, one request
+> The server then | Stops if it can | Stops if it can
+> A late answer | Ignored | Never arrives
+t: Over HTTP, an MCP client cancels a request by closing its reply stream.
+t: Over stdio, an MCP client cancels with a notifications/cancelled message.
+t: After an MCP cancellation, a late answer should be ignored.
+t: An MCP server may ignore a cancellation if the work is already finished.
+t: MCP senders should set time limits, and cancel requests that take too long.
+f: MCP cancellation undoes work already done. >> It asks for work to stop. It does not reverse what has happened.
+f: Over HTTP, the client must send a special cancel message. >> Closing the reply stream is the signal.
+f: After an MCP cancellation, the server must confirm it. >> It is a one-way signal. No reply is sent.
+f: MCP cancellation always arrives in time. >> The result may already be on its way, so both sides must cope with that.
+sc: You press Stop. The app closes the reply stream and the server gives up the search.
+sc: A signal crosses paths with the finished answer, and the app simply ignores the late arrival.
+link: progress, http, stdio, canceltask
+not: canceltask
+src: M-canc
+pic: rope, chef, bell
+
+# subs | Subscriptions | subscriptions/listen, subscription
+spot: the listening horn
+def: A long-lived request in which the client names the kinds of change it wants to hear about, and the server sends them.
+why: Asking "anything new?" over and over is wasteful. It is better to say once what you care about.
+mem: You hold a giant horn to your ear and say "only gossip about tools, please." A gull lands on the rim, clears its throat, and confirms your order first.
+cmp: It is like signing up for alerts about one bus route instead of ringing the station each morning.
+ex: An app asks to hear when the tool list changes.
+ex: An app watches one file's address and learns when it is edited.
+ex: A server agrees to only part of the wish list and says so first.
+org: It replaced two older methods in July 2026: the always-open web stream and the separate subscribe call for each piece of data.
+dia: seq | Client, Server
+> Client>Server | listen: tool changes | The client says which news it wants.
+> Server>Client | acknowledged | The first message says what the server agreed to.
+> Server>Client | tools list changed | News arrives on the same stream.
+> Client>Server | tools/list | The client fetches the new list.
+> Client>Server | close | Closing the stream ends it.
+t: MCP change notices are sent only to clients that opened a subscriptions/listen request.
+t: The first message on an MCP subscription is an acknowledgement of what was agreed.
+t: Each notice on an MCP subscription carries the id of the listen request.
+t: An MCP change notice says that something changed, not what the new content is.
+t: An MCP subscription can watch specific resources by their addresses.
+f: MCP servers send change notices to everyone by default. >> Clients must opt in with subscriptions/listen.
+f: An MCP change notice contains the new tool list. >> It only says that a change happened. The client then fetches the list.
+f: An MCP server must agree to every kind of news requested. >> It may agree to a part, and says which part first.
+f: Missed MCP change notices are replayed later. >> There is no replay. After a break, the client should fetch again.
+sc: An app keeps one request open and is told whenever the list of actions changes.
+sc: After asking for three kinds of news, an app gets a first message saying the server will send only two.
+link: caching, resource, events, push
+src: M-sub
+pic: trumpet, gull, ship

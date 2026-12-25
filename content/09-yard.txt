@@ -1,0 +1,282 @@
+@ yard | 2 | The Shipyard | How does MCP grow without falling apart? | mcp | crane
+story: Beyond the cove, hammers ring. In the Shipyard, new parts are bolted onto old ships while they stay afloat. Nothing is welded on until many crews have tried it at sea.
+sum: The core stays small. New powers arrive as extensions that both sides must opt into: long-running tasks, on-screen apps, skills, events and business sign-in. A public registry helps people find servers, and smart clients avoid drowning the model in tool lists.
+
+# extensions | MCP extensions | extension, extensions
+spot: the bolt-on rack
+def: Optional add-ons to the core rules, each with its own unique name, that work only when both sides opt in.
+why: Not every app needs every feature. Add-ons let new ideas be tried without making the core heavy.
+mem: A rack of strange ship parts: a chimney that sings, a slide, a hot tub. Each has a name tag and stays switched off until both captains shout "Yes!"
+cmp: They are like browser add-ons: useful to some, off until you turn them on.
+ex: io.modelcontextprotocol/tasks adds long-running jobs.
+ex: com.example/my-extension is how a company would name its own.
+ex: If one side lacks the add-on, the other falls back to plain MCP.
+org: The idea came with the November 2025 release and became a formal part of the protocol in July 2026.
+dia: flow | How one grows up
+> Experimental | Anything may change at any time.
+> Beta | Real use is welcome. Breaking changes should be rare.
+> Stable | Changes only along with a new core version.
+> Perhaps core | Some are promoted into the main rules.
+t: MCP extensions are switched off by default.
+t: An MCP extension works only if both client and server support it.
+t: Official MCP extensions use the io.modelcontextprotocol prefix.
+t: MCP extensions pass through three stages: experimental, beta and stable.
+t: A third party should name an MCP extension using a domain it owns, written in reverse.
+f: MCP extensions are always on once installed. >> They need an explicit opt-in.
+f: An MCP extension must be supported by every client. >> They are optional.
+f: Experimental MCP extensions promise not to change. >> They may change or vanish without notice.
+f: An MCP extension gets a new name each time its stage changes. >> The name stays the same.
+sc: A feature named "com.shop/loyalty" works only when both the app and the server say they support it.
+sc: A new idea is tried as an add-on in beta before anyone considers putting it in the core rules.
+link: capabilities, taskext, apps, a2aext
+not: taskext, apps, skills, events
+src: M-ext, B-one
+pic: gear, hook, ship
+
+# taskext | The Tasks extension | Tasks extension, MCP Tasks
+spot: the slow furnace
+def: An add-on that lets a server answer "this will take a while, here is a ticket", so the client can check back later.
+why: Some jobs take minutes or hours. No connection should have to stay open that long.
+mem: A furnace hands you a warm ticket and falls asleep. Every so often you poke it: "Done?" It grunts "Working…" until, at last, it burps out a golden anchor.
+cmp: It is like a dry cleaner's ticket: leave the clothes, come back later.
+ex: A test run returns a task id. The app checks every few seconds, as advised.
+ex: Halfway through, the job needs approval. The app sends it with tasks/update.
+ex: Your laptop restarts, and the app picks up again with the saved id.
+org: It began as an experiment in the core rules in November 2025 (SEP-1686). It was redesigned as an extension in 2026 (SEP-2663), with AWS among its contributors.
+dia: seq | Client, Server
+> Client>Server | run all tests | The client makes a normal call.
+> Server>Client | task: t42, working | The server gives a ticket instead of a result.
+> Client>Server | tasks/get t42 | The client checks back now and then.
+> Server>Client | input_required | The job needs an answer.
+> Client>Server | tasks/update | The client supplies it.
+> Client>Server | tasks/get t42 | It checks again.
+> Server>Client | completed + result | The final result is included.
+t: In the MCP Tasks extension, the server decides whether a call becomes a task.
+t: In the MCP Tasks extension, the client checks on a job with tasks/get.
+t: The MCP Tasks extension has five states: working, input_required, completed, failed and cancelled.
+t: In the MCP Tasks extension, cancelling is a request that the server may not be able to honour.
+t: In the MCP Tasks extension, a task id survives a dropped connection.
+f: In the MCP Tasks extension, the client chooses which calls become tasks. >> The server decides. The client only says it supports them.
+f: MCP tasks need a connection that stays open. >> The client can leave and check back later.
+f: MCP tasks and A2A tasks are the same thing. >> They look alike but belong to different protocols, with different states and purposes.
+f: The MCP Tasks extension is part of every MCP server. >> It is an optional extension.
+sc: A long test run returns an id at once, and the app checks its status every few seconds.
+sc: Your laptop restarts during a two-hour job, and the app carries on with a saved id.
+mc: A server receives a slow call from an app that never declared support for tasks. What must it not do? >> Return a task >> Return a normal result ;; Return an error ;; Send progress updates >> A task may be returned only to a client that declared support.
+link: extensions, progress, handles, task
+not: extensions, task
+src: M-tasks, B-ga
+pic: lantern, ticket, anchor
+
+# apps | MCP Apps | MCP App
+spot: the pop-up stage
+def: An add-on that lets a server show an interactive screen, such as a chart or form, right inside the conversation.
+why: Some things are far easier to click than to describe, such as a map, a set of options or a long table.
+mem: The chat window splits open and a tiny theatre unfolds, with real curtains. The actors may wave at you, but they are inside a glass box.
+cmp: It is like a playable widget inside a message, instead of a link that takes you away.
+ex: "Show sales by region" opens a map you can click.
+ex: A diagram tool draws in the chat while you talk.
+ex: A form shows 20 deploy options at once rather than 20 questions.
+org: It was MCP's first official extension, in January 2026. It grew from the community project MCP-UI and from OpenAI's Apps SDK.
+dia: seq | Model, Host, Server, App screen
+> Model>Host | call show_sales | The model picks a tool that has a screen.
+> Host>Server | fetch ui://sales | The host fetches the screen's page.
+> Host>App screen | show in a closed box | It is shown in a sandbox, inside the chat.
+> Host>App screen | here is the data | The result is passed to the screen.
+> App screen>Host | user clicked Asia | The screen may ask for more tool calls.
+t: An MCP App runs in a sandboxed frame inside the conversation.
+t: An MCP App's page is served as a resource with a ui:// address.
+t: An MCP App cannot reach the host page's cookies or storage.
+t: An MCP App talks to the host with JSON-RPC messages.
+t: MCP Apps was the first official MCP extension.
+f: An MCP App opens in a new browser tab. >> It appears inside the conversation.
+f: An MCP App has full access to the host application. >> It is locked in a sandbox and the host controls what it can do.
+f: MCP Apps replace tools. >> They build on tools: a tool points to a screen.
+f: Every host can show MCP Apps. >> It is optional, so servers should also give a useful text answer.
+sc: You ask for sales by region, and a clickable map appears right in the chat.
+sc: A server's screen runs in a sealed frame and asks the host whenever it needs another tool.
+link: extensions, tool, resource
+not: extensions
+src: M-apps, B-two
+pic: mask, lantern, chest
+
+# skills | Skills over MCP | Skills, SKILL.md
+spot: the manual shelf
+def: An add-on that lets a server share written know-how: step-by-step instructions with any supporting files.
+why: Tools say what can be done. Know-how says how to do a job well, and it belongs next to the service it describes.
+mem: A shelf of manuals that whisper only their titles. Pull one down and it opens to exactly the page you need, then offers you a biscuit.
+cmp: It is like a recipe card kept beside the oven, not just a list of the oven's buttons.
+ex: A "code-review" package has a SKILL.md file and a checklist.
+ex: The app reads only names and summaries first, and opens the rest when needed.
+ex: A fingerprint of each file lets the app notice tampering.
+org: It reached beta in October 2026. It follows the Agent Skills format, which Anthropic contributed to the Agentic AI Foundation that same month.
+dia: flow | From shelf to use
+> skills/list | The app sees names and short descriptions.
+> A match is found | The model or the user picks one.
+> Read SKILL.md | The instructions are fetched as a resource.
+> Check it | The app checks the fingerprint and asks for approval if needed.
+> Follow the steps | The model uses it together with the tools.
+t: In Skills over MCP, a skill is a folder with a SKILL.md file and optional extra files.
+t: Skills over MCP serves its files through MCP resources.
+t: Skills over MCP lets an app read short descriptions first and full instructions later.
+t: Each file listed by Skills over MCP comes with a SHA-256 fingerprint.
+t: Reading a SKILL.md file does not by itself switch the skill on.
+f: A skill in Skills over MCP is a program that runs on the server. >> It is written instructions and files for the model.
+f: Skills over MCP replaces tools. >> It explains how to use tools well.
+f: Skills over MCP loads every file into the context at once. >> Only names and descriptions come first. The rest is loaded when needed.
+f: A skill from any server should be trusted without a check. >> The app should check it and ask for approval where needed.
+sc: A server shares a checklist and written steps for reviewing code, and the model loads them only when needed.
+sc: A folder of written instructions teaches the model how to combine three tools well.
+link: extensions, prompt, resource, progressive, agentskill
+not: extensions, prompt, agentskill
+src: M-skills, B-two, L-aaif
+pic: scroll, scroll, stamp
+
+# events | MCP Events | Events extension
+spot: the alarm wire
+def: An add-on that lets an agent sign up for happenings in outside systems and react, even when no user is present.
+why: Agents should not have to ask all night long whether something has broken. The news should come to them.
+mem: A wire runs from every corner of the world to a tin can by the robot's ear. It twangs at 3 a.m.: "Server on fire, love."
+cmp: It is like a smoke alarm: silent until something happens, then impossible to miss.
+ex: "Tell me about top-priority incidents for the payment service."
+ex: A new email from one sender wakes an agent to draft a reply.
+ex: After a day offline, the client resumes from its saved place.
+org: It reached beta in November 2026 (SEP-3415). Ordinary change notices could not carry details or catch up after a break.
+dia: vs | How it arrives | Good for
+> Poll | The client asks at intervals | Servers that hold no state
+> Push | A long-lived open stream | Local servers
+> Webhook | The server calls a web address | Clients that cannot stay connected
+t: MCP Events can be delivered in three ways: poll, push and webhook.
+t: MCP Events uses cursors so a client can catch up after a break.
+t: The contents of an event from MCP Events must be treated as untrusted.
+t: MCP Events lets a client filter with arguments, such as one service or one sender.
+t: Receiving an event through MCP Events does not give permission to act.
+f: MCP Events is the same as subscriptions/listen. >> That one only says a list or resource changed. Events carry details and can catch up.
+f: MCP Events needs a user to be present. >> It is meant for agents working unattended.
+f: MCP Events delivers each event exactly once. >> It aims for at least once, so clients should drop repeats.
+f: MCP Events reports on long jobs the client started. >> That is what Tasks are for.
+sc: At 3 a.m. an incident is opened, and an agent wakes up with its details although nobody is online.
+sc: A client returns after a day offline and asks for everything that happened since its saved position.
+link: extensions, subs, push, taskext
+not: extensions, subs, push
+src: M-events, B-two
+pic: bell, robot, lantern
+
+# entauth | Sign-in for businesses and machines | enterprise-managed authorization, client credentials, ID-JAG
+spot: the company turnstile
+def: Two sign-in add-ons: one lets a company's own login system decide who may use which servers, the other lets programs sign in with no person present.
+why: A thousand employees cannot approve fifty servers each, and a nightly job has nobody to click "Allow".
+mem: One turnstile reads a company badge and opens fifty doors at once. The other lets a broom walk in alone at midnight, saluting.
+cmp: It is like one staff badge for the whole building, plus a separate key for the night-cleaning robot.
+ex: A new employee signs in once and reaches every approved server.
+ex: When someone leaves, access ends in one place.
+ex: A nightly build signs in with a signed statement, not a person.
+org: The proposals are SEP-990 and SEP-1046, both from November 2025. The business one is based on work known as Cross App Access.
+dia: vs | Company login | No person present
+> Who decides | The company's identity system | The sign-in service
+> Proof used | A special pass called an ID-JAG | A signed statement or a secret
+> Good for | Employees and many servers | Nightly jobs and services
+t: Enterprise-managed authorization lets a company's identity system decide which MCP servers staff may use.
+t: Enterprise-managed authorization lets access be removed in one place.
+t: The OAuth client credentials extension lets a program sign in to MCP with no user present.
+t: For OAuth client credentials in MCP, a signed statement is preferred to a shared secret.
+f: Enterprise-managed authorization asks each employee to approve each server. >> It removes that step. The company decides centrally.
+f: The OAuth client credentials extension is for people who forgot a password. >> It is for programs with no person present.
+f: Both sign-in extensions are part of core MCP. >> They are optional extensions.
+f: A long-lived shared secret is the safest choice for machines. >> A short-lived signed statement is preferred.
+sc: A new employee signs in once with a company badge and can reach every approved server.
+sc: A nightly job calls a protected server while everyone is asleep.
+link: authflow, oauthroles, extensions
+not: authflow, extensions
+src: M-ema, M-occ, B-one
+pic: gate, stamp, robot
+
+# registry | The MCP Registry | registry, server.json
+spot: the harbour directory
+def: The official public list of MCP servers, which stores facts about each server, not its code.
+why: People needed one trustworthy place to learn that a server exists, who made it and how to install it.
+mem: A phone book the size of a house. Each page shouts one address. Ask it for the actual shop and it shrugs: "I only do addresses."
+cmp: It is like a phone book, not a shop.
+ex: An entry says "weather 1.2.0 is the npm package weather-mcp".
+ex: The name io.github.alice/weather can be published only by the GitHub user alice.
+ex: A marketplace copies the list every hour and adds ratings.
+org: The preview opened in September 2025. It is still marked as a preview, backed by Anthropic, GitHub, PulseMCP and Microsoft.
+dia: flow | From maker to user
+> The maker proves a name | Through GitHub, DNS or a web file.
+> A server.json is published | Facts only: name, version and where to find it.
+> Marketplaces copy the list | They may add ratings and checks.
+> Apps show it to users | The code itself comes from npm, PyPI or similar.
+t: The MCP Registry stores information about servers, not their code.
+t: Names in the MCP Registry are tied to a verified GitHub account or domain.
+t: The MCP Registry is meant to be used mainly by marketplaces and other lists.
+t: The MCP Registry does not accept private servers.
+t: The MCP Registry describes each server in a file called server.json.
+f: The MCP Registry scans every server for harmful code. >> It checks names. It leaves code scanning to package sites and marketplaces.
+f: The MCP Registry hosts the servers' packages. >> It only points to them on sites such as npm or PyPI.
+f: Being listed in the MCP Registry proves that a server is safe. >> It shows who published it, not that it is harmless.
+f: The MCP Registry is where companies should list private servers. >> Those belong in a private registry.
+sc: A listing tells you that a server's package is on npm and that its name belongs to a verified account.
+sc: A marketplace copies a public list each hour and adds star ratings.
+link: poison, localrisk, discovery
+not: discovery
+src: M-rgy
+pic: scroll, stamp, house
+
+# progressive | Progressive tool discovery | progressive discovery, tool search
+spot: the drawer wall
+def: Showing the model a small search tool first, and full tool descriptions only for the few it needs.
+why: Hundreds of tool descriptions can fill the context before work begins, and make the model choose badly.
+mem: A wall of ten thousand drawers, all shut. You say "hammer" and exactly one drawer slides out and hits you on the nose.
+cmp: It is like searching a catalogue instead of having every product tipped onto your desk.
+ex: The model searches "update salesforce record" and gets two matches.
+ex: It then loads the full details of just one of them.
+ex: The docs show about 150,000 tokens shrinking to about 2,000.
+org: The client best-practices guide describes it. The August 2026 roadmap lists it as a direction for the protocol itself.
+dia: flow | Three layers
+> Search | The model describes what it needs and gets a few names.
+> Inspect | It loads the full description of one tool.
+> Execute | It calls that tool with the right values.
+t: Progressive discovery saves space in the context window.
+t: Progressive discovery gives the model a small search tool first.
+t: Progressive discovery is something the client does; servers still answer tools/list as usual.
+t: For a small number of tools, progressive discovery is not needed.
+f: Progressive discovery hides tools for security reasons. >> Its aim is to save space and help the model choose.
+f: Progressive discovery needs a new kind of server. >> The client does it with the ordinary tools/list.
+f: Progressive discovery loads every tool, only more slowly. >> Most tools are never loaded into the context at all.
+f: Progressive discovery is best even with three tools. >> With a few tools, loading them all is fine.
+sc: With 800 tools connected, the model first types a search and then sees only two descriptions.
+sc: A client switches to a search tool once tool descriptions pass 5% of the model's space.
+link: context, tool, codemode, skills
+not: codemode
+src: M-client, B-road
+pic: chest, telescope, gear
+
+# codemode | Code mode | programmatic tool calling, code mode
+spot: the sandbox pit
+def: Letting the model write a short program that calls several tools, so that only the final answer returns to it.
+why: In long chains, every middle result would pass through the model, costing space and time for nothing.
+mem: A robot in a sandpit builds a machine from shells. A thousand fish go in, one gold coin comes out, and you only see the coin.
+cmp: It is like giving an assistant a full to-do list instead of approving every step by phone.
+ex: Fetch 5,000 log lines, count the unique errors, and return "3 tickets filed".
+ex: Copy a long document from one service to another without the model reading it.
+ex: Loop over 50 customers with ten lines of code.
+org: The client best-practices guide describes it. It works better when tools state their output shapes.
+dia: vs | One by one | Code mode
+> The model sees | Every middle result | Only the summary
+> Round trips | One for each call | One script
+> Needs | Nothing extra | A sandbox to run the code
+> Tokens in the docs' example | About 100,000 | A few hundred
+t: In code mode, the model writes a script that calls tools.
+t: In code mode, middle results stay out of the model's context.
+t: Code mode needs a sandbox to run the script safely.
+t: An outputSchema helps code mode, because the script knows the shape of each answer.
+f: Code mode means that MCP servers write their own code. >> The model writes a script and the client runs it.
+f: Code mode lets the script run anywhere on your machine. >> It must run in a closed sandbox.
+f: Code mode sends each middle result to the model. >> Avoiding that is the point.
+f: Code mode is required by the MCP specification. >> It is a pattern that clients may choose.
+sc: The model writes ten lines that loop over 50 customers, and only the total comes back.
+sc: Five thousand log lines are filtered in a sandbox, and the model reads one short summary.
+link: progressive, toolschema, context
+not: progressive
+src: M-client
+pic: robot, fish, coin

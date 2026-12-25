@@ -1,0 +1,341 @@
+@ mast | 3 | The Signal Mast | How does news of the work reach you? | a2a | mast
+story: High on the mast hang a telescope, a lamp and a bell. You can look for yourself, watch the lamp blink, or sleep until the bell rings. Below, three painters write the same signal in three alphabets.
+sum: There are three ways to follow a task: ask again, watch a stream, or be called back. The same eleven operations can be written in three standard ways. Versions and errors have clear rules.
+
+# async3 | Three ways to follow a task | polling, three update methods
+spot: the telescope, lamp and bell
+def: The choice between asking again now and then, watching a live stream, and being called back when something happens.
+why: A five-second job and a five-day job need different ways of waiting, and not every client can stay connected.
+mem: A telescope that yawns, a lamp that blinks jokes in Morse, and a bell that jumps down and sits on your chest when it is time.
+cmp: It is like waiting for a parcel: check the website, watch the van on a map, or get a text message.
+ex: A script asks for the status every 30 seconds.
+ex: A chat screen shows words as they are written.
+ex: A phone app sleeps until its server gets a call.
+org: Google's first announcement already promised live feedback and support for long jobs. The version 1.0 post lists all three ways.
+dia: vs | Good for | Cost
+> Ask again (poll) | Simple clients | Wasted calls and delay
+> Watch (stream) | Live screens, short jobs | An open connection
+> Be called (push) | Very long jobs | You need a public address
+t: Polling a task in A2A means calling GetTask again and again.
+t: Streaming in A2A keeps a connection open to deliver live updates.
+t: Push in A2A has the server call an address supplied by the client.
+t: Every A2A server supports asking for a task's status, while streaming and push are optional.
+f: All A2A agents must support streaming and push. >> Both are optional and are declared on the card.
+f: In A2A, push means the client pushes work to the server. >> The server calls the client's address with news.
+f: Polling is forbidden in A2A. >> It is the simplest way and always available.
+f: In A2A, you must choose one update method for ever. >> A client can mix them, such as streaming first and polling later.
+sc: A team compares asking every minute, watching live, and being called back, before choosing one.
+sc: A job may take four days, and the client's laptop is usually closed. The team weighs its options.
+link: streaming, push, sendmodes
+not: streaming, push
+src: A-async, A-spec
+pic: telescope, lamp, bell
+
+# streaming | Streaming updates | SendStreamingMessage, SubscribeToTask, streaming
+spot: the blinking lamp
+def: Receiving a task's changes and output pieces live, over one reply that stays open.
+why: People like to see work appear. Waiting in silence for the full result feels broken.
+mem: A lamp blinks out a poem one word per flash. If you look away you can turn it back on, but it will not repeat the verse you missed.
+cmp: It is like watching a live scoreboard instead of reading the result tomorrow.
+ex: Words of a report appear as they are written.
+ex: Status goes from submitted to working to completed on the screen.
+ex: The line drops, so the client calls SubscribeToTask to rejoin.
+org: It uses Server-Sent Events over the web. gRPC uses its own built-in streaming.
+dia: seq | Client agent, Remote agent
+> Client agent>Remote agent | SendStreamingMessage | The client asks for live updates.
+> Remote agent>Client agent | task: submitted | The first item is the task itself.
+> Remote agent>Client agent | status: working | Then changes of state arrive.
+> Remote agent>Client agent | artifact chunk 1 | Output arrives in pieces.
+> Remote agent>Client agent | artifact, last chunk | The final piece is marked.
+> Remote agent>Client agent | status: completed | The stream closes.
+t: An A2A stream starts with the task or with a message.
+t: In an A2A stream, output can arrive in chunks, and the last one is marked.
+t: A dropped A2A stream can be rejoined with SubscribeToTask.
+t: Events in an A2A stream must arrive in the order they were made.
+t: An A2A agent must declare streaming on its card before clients may use it.
+f: An A2A stream carries only status changes. >> It carries output pieces too.
+f: If an A2A stream drops, the task is lost. >> The task goes on, and the client can rejoin.
+f: Only one client at a time may watch an A2A task. >> Several streams can watch the same task and get the same events.
+f: You can subscribe to an A2A task that is already finished. >> That gives an error. Use GetTask instead.
+sc: A report appears on the screen paragraph by paragraph, and the last piece is clearly marked.
+sc: The train enters a tunnel, the line drops, and the client rejoins the same live updates.
+mc: A client rejoins a stream after a short break. What should it do about anything it may have missed? >> Fetch the task's current state >> Send the whole request again ;; Cancel the task ;; Wait for the server to replay everything >> Missed events may not be repeated, so the task itself shows where things stand.
+link: async3, sse, push, artifact
+not: async3, sse
+src: A-async, A-spec
+pic: lamp, letter, letter
+
+# push | Push notifications | push notification, webhook
+spot: the brass bell
+def: Letting the remote agent call a web address of yours when a task changes, so you need not stay connected.
+why: Some jobs last for days, and phones sleep. A call-back means nobody has to wait on the line.
+mem: You go to bed. At noon the bell climbs down the mast, walks across town, finds your house and sits on your chest. "It's done," it says.
+cmp: It is like leaving your number with the garage: they ring you when the car is ready.
+ex: A video job finishes overnight and calls https://client.example/hook.
+ex: The call says "completed", and the client fetches the full task.
+ex: One task has two addresses: one for the app and one for a log.
+org: Such an address is called a webhook, an old web idea. A2A lets a client set one for each task.
+dia: seq | Client agent, Remote agent, Your web address
+> Client agent>Remote agent | start job + my address | The client gives a call-back address.
+> Remote agent>Client agent | task: working | The client can now disconnect.
+> Remote agent>Your web address | POST: completed | Later, the agent calls the address.
+> Your web address>Remote agent | 200 OK | A quick "got it" goes back.
+> Client agent>Remote agent | GetTask | The client fetches the full details.
+t: An A2A push notification is an HTTP POST to an address given by the client.
+t: A2A push notifications may arrive more than once, so the receiver should cope with repeats.
+t: The receiver of an A2A push notification should answer quickly with a success code.
+t: An A2A agent must declare push notifications on its card before clients may use them.
+t: A2A push notifications suit very long jobs and clients that go offline.
+f: An A2A push notification appears on the user's phone by itself. >> It is a call to a web address. The client's own service decides what to show.
+f: Each A2A push notification is delivered exactly once. >> It may be repeated, so repeats must be handled.
+f: A2A push notifications need an open connection. >> They work when the client is not connected.
+f: A2A push notifications are always available. >> They are optional and must be declared.
+sc: A job runs overnight. At dawn the remote agent calls the web address you gave it.
+sc: A phone app is asleep, and its server gets a POST saying that the work is done.
+link: async3, pushsec, streaming, events
+not: async3, pushsec
+src: A-async, A-spec
+pic: bell, house, gull
+
+# pushsec | Making call-backs safe | webhook security
+spot: the bell's muzzle
+def: Checks on both sides of a call-back: the caller makes sure the address is safe, and the receiver makes sure the call is genuine.
+why: Anyone could register a harmful address, and anyone could send a false "it is done".
+mem: The bell wears a muzzle and carries a passport. The door asks for it, sniffs it, checks the date and only then opens.
+cmp: It is like a delivery: the courier checks the address, and you check the courier's badge.
+ex: The agent refuses to call http://10.0.0.1/admin.
+ex: The receiver checks a signed token before believing the news.
+ex: An old copied call is refused because its time stamp is too old.
+org: The guide suggests signed tokens (JWT) with public keys published by the agent, a method already common on the web.
+dia: vs | The agent checks | The receiver checks
+> Address or sender | Not a private address | A valid signature
+> Ownership | The client really owns it | The task is one it knows
+> Repeats | Keep the pace reasonable | Refuse old or repeated calls
+t: Before calling a webhook, an A2A agent should check that its address is not private.
+t: The receiver of an A2A call-back should check that it is genuine.
+t: A signed token lets an A2A receiver confirm who made the call.
+t: Time stamps help an A2A receiver refuse old copies of a call.
+f: HTTPS alone proves who sent an A2A call-back. >> It protects the journey. The receiver must still check the sender.
+f: Only the A2A receiver has to be careful. >> The agent must also check addresses, or it can be led to attack private systems.
+f: An A2A call-back can be trusted if it names a real task. >> A task id can leak. The signature must be checked.
+f: Any address given by an A2A client is safe to call. >> It may point to a private system.
+sc: A caller refuses to contact http://10.0.0.1, and a receiver refuses a call with a bad signature.
+sc: Someone re-sends last week's genuine "done" call, and the receiver turns it away because of its date.
+link: push, ssrf, token
+not: push, ssrf
+src: A-async, A-spec
+pic: bell, lock, stamp
+
+# sendmodes | Waiting or not waiting | returnImmediately, blocking
+spot: the revolving door
+def: The client's choice, when it sends a request, to wait until the work stops or to get the task back at once.
+why: A quick job is simplest if you just wait. For a slow job, waiting ties up a connection for nothing.
+mem: A revolving door. One visitor waits inside for the answer, going round and round. The other grabs a ticket and leaps out singing.
+cmp: It is like a café: stand at the counter until it is ready, or take a buzzer and sit down.
+ex: By default the reply arrives when the work is finished or needs you.
+ex: With returnImmediately set to true, a task in the working state comes back at once.
+ex: After not waiting, the client polls, streams or uses a call-back.
+org: Waiting is the default. The specification also says in one place that the send operation must return immediately, so its wording is not fully consistent.
+dia: vs | Wait (default) | Do not wait
+> Setting | Leave unset, or false | returnImmediately: true
+> You receive | The result, or a pause | A task still in progress
+> Good for | Short jobs | Long jobs
+> Next step | Usually none | Poll, stream or push
+t: By default, SendMessage in A2A waits until the task ends or is interrupted.
+t: Setting returnImmediately to true in A2A returns the task while it is still in progress.
+t: In A2A, a waiting call also returns if the task needs input from the client.
+t: After choosing not to wait in A2A, the client must follow the task itself.
+f: SendMessage in A2A never waits by default. >> It waits by default.
+f: Setting returnImmediately in A2A makes the agent work faster. >> It only changes when you get a reply.
+f: A waiting call in A2A returns only when the task is completed. >> It also returns on failure, or when input or sign-in is needed.
+f: Choosing not to wait in A2A cancels the task. >> The task goes on. Only the reply comes sooner.
+sc: A client sets one option so that it gets a working task back at once instead of holding the line.
+sc: With nothing special set, a call stays open until the job is over or a question comes up.
+link: async3, msgortask, operations
+not: async3
+src: A-spec
+pic: gate, clock, ticket
+
+# operations | The eleven operations | operations, SendMessage, GetTask
+spot: the eleven levers
+def: The full set of actions that a client can ask of an A2A agent.
+why: A short fixed list keeps things learnable, and every way of sending offers the same actions.
+mem: Eleven levers: two send, four handle tasks, four tune the bell, and the last one opens a secret cupboard with a better business card.
+cmp: It is like the buttons on a washing machine: few, clear, and the same on every model.
+ex: SendMessage starts or continues work.
+ex: GetTask looks, CancelTask stops.
+ex: ListTasks finds the job whose number you lost.
+org: ListTasks is new in version 1.0. Older names such as "message/send" were replaced by names such as "SendMessage".
+dia: grid | Four groups
+> Send (2) | SendMessage and SendStreamingMessage.
+> Tasks (4) | Get, List, Cancel and Subscribe.
+> Push settings (4) | Create, get, list and delete call-backs.
+> Card (1) | GetExtendedAgentCard.
+t: A2A 1.0 defines eleven operations.
+t: SendMessage is the A2A operation that starts or continues work.
+t: Four of A2A's operations manage push notification settings.
+t: Every standard A2A binding offers the same operations.
+f: A2A has a separate operation for each skill. >> All work starts with sending a message.
+f: A2A has an operation called CreateTask. >> Tasks are created by the agent in reply to a message.
+f: A2A's operations differ from binding to binding. >> They are the same. Only the way they are written differs.
+f: A2A clients can edit a task with UpdateTask. >> There is no such operation. Clients send messages.
+sc: A builder lists every action a client can request: two for sending, four for work, four for call-backs, one for the card.
+sc: Someone searches for "CreateTask" in the fixed list of actions and finds that it does not exist.
+link: threelayers, bindings, listtasks, canceltask
+not: threelayers, listtasks, canceltask
+src: A-spec
+pic: gear, bell, card
+
+# listtasks | Listing tasks | ListTasks
+spot: the index drawer
+def: Asking an agent for the tasks you may see, with filters and pages.
+why: Clients crash and forget ids. Dashboards need an overview. Without a list, lost work stays lost.
+mem: A drawer with no end slides out and knocks over a lamp. A mole in glasses reads the newest cards first and stops at fifty for tea.
+cmp: It is like the "My orders" page of a shop.
+ex: "Show tasks that are waiting for input" finds two.
+ex: A client restarts and finds its running work again.
+ex: Page one brings 50 tasks and a token for page two.
+org: It was added in version 1.0. Earlier versions had no standard way to do this.
+dia: seq | Client agent, Remote agent
+> Client agent>Remote agent | ListTasks: working only | The client may filter by state or context.
+> Remote agent>Client agent | 50 tasks + page token | The newest changes come first.
+> Client agent>Remote agent | next page, token | The client asks for more.
+> Remote agent>Client agent | 12 tasks, empty token | An empty token means the end.
+t: ListTasks was added to A2A in version 1.0.
+t: ListTasks must return only tasks that the caller may see.
+t: ListTasks returns at most 50 tasks if no page size is given.
+t: In ListTasks, an empty page token means there are no more pages.
+t: ListTasks leaves out artifacts unless the client asks for them.
+f: ListTasks shows every task on the server. >> It shows only those the caller may see.
+f: ListTasks can return 1,000 tasks per page. >> The maximum is 100.
+f: In ListTasks, the page token is missing at the end. >> It is always present, and empty at the end. MCP is the one that leaves its cursor out.
+f: ListTasks sorts the oldest tasks first. >> The most recently updated come first.
+sc: After a crash, a client asks for all its running work and finds the lost ids.
+sc: A dashboard shows the 50 most recently changed jobs, then asks for the next page.
+link: operations, pagination, task
+not: operations, pagination
+src: A-spec, A-proto, A-new
+pic: chest, scroll, clock
+
+# canceltask | Cancelling a task | CancelTask
+spot: the red flare
+def: Asking a remote agent to stop a piece of work, without being sure that it can.
+why: Plans change, and long jobs cost money. But some work cannot be stopped halfway.
+mem: You fire a red flare. The other captain sees it, nods, and points to the anchor that is already falling. "Bit late, friend."
+cmp: It is like asking to cancel an order that may already be on the van.
+ex: A report is no longer needed, so the state becomes canceled.
+ex: A payment has already gone through, so the agent refuses.
+ex: Asking twice does no extra harm.
+org: Version 1.0 settled on the American spelling "canceled". MCP's Tasks extension writes "cancelled" with two l's.
+dia: gate
+> Is the task unknown to you? | Error: task not found.
+> Is it already finished? | Error -32002: cannot be cancelled.
+> Is it too late to stop? | The same error.
+> else | The state becomes canceled.
+t: Cancelling an A2A task is a request that may be refused.
+t: A finished A2A task cannot be cancelled.
+t: Sending the same A2A cancel request twice causes no extra harm.
+t: Error -32002 in A2A means that the task cannot be cancelled.
+f: Cancelling an A2A task always works. >> The agent may be unable to stop.
+f: Cancelling an A2A task undoes everything done so far. >> It stops further work. It does not promise to reverse anything.
+f: A canceled A2A task can be resumed. >> Canceled is a final state.
+f: Closing an A2A stream cancels the task. >> The task goes on. A cancel request is needed.
+sc: You ask an agent to stop, but the payment has already gone out, so it answers with an error.
+sc: The same stop request is sent twice by accident, and nothing bad happens.
+link: states, cancel, operations, terminal
+not: cancel, states
+src: A-spec, A-new
+pic: candle, anchor, ship
+
+# bindings | The three standard bindings | binding
+spot: the three painters
+def: Three official ways to write the same A2A operations on the wire: JSON-RPC, gRPC and plain HTTP with JSON.
+why: Teams have different habits and tools. Offering a few equal choices lets each use what it knows.
+mem: Three painters copy the same signal: one numbers every stroke, one paints at the speed of light in code, one paints on ordinary postcards.
+cmp: It is like one play performed in three languages, with the same plot.
+ex: JSON-RPC: a "SendMessage" method inside a POST.
+ex: HTTP+JSON: POST /message:send.
+ex: gRPC: a fast binary call between data centres.
+org: JSON-RPC came first. The specification says that all three must behave in the same way.
+dia: vs | Looks like | Suits
+> JSON-RPC | One address, method in the body | Teams that know JSON-RPC
+> gRPC | Binary calls over HTTP/2 | Speed inside data centres
+> HTTP+JSON | A path for each action | Ordinary web tools
+t: A2A's three standard bindings are JSON-RPC, gRPC and HTTP+JSON.
+t: An agent that offers several A2A bindings must behave the same in each.
+t: An A2A agent lists its bindings in supportedInterfaces on its card.
+t: A2A also allows custom bindings, named by a web address.
+t: The HTTP+JSON binding of A2A uses paths such as /message:send.
+f: An A2A agent must offer all three bindings. >> It must offer at least one.
+f: The three A2A bindings have different abilities. >> They must be equal in function.
+f: gRPC in A2A is a different protocol version. >> It is one way of sending the same protocol.
+f: A2A allows no other bindings. >> Custom ones are allowed, and are named by a web address.
+sc: The same request is written as POST /message:send by one team and as a fast binary call by another.
+sc: A card lists two addresses: one for JSON-RPC and one for gRPC.
+link: threelayers, jsonrpc, operations, card
+not: threelayers
+src: A-spec, A-cpb
+pic: flag, letter, card
+
+# a2aversion | Versions and headers in A2A | A2A-Version, A2A-Extensions
+spot: the painted hull numbers
+def: Labels sent with each A2A request that state which edition is spoken and which optional add-ons are switched on.
+why: Old and new agents must meet safely. A clear label avoids nasty surprises.
+mem: Numbers on every hull. A ship with a blank hull is treated as a grumpy old 0.3 and offered a cushion.
+cmp: It is like saying "I speak English, British spelling" before a meeting.
+ex: A2A-Version: 1.0 is sent with the request.
+ex: No label at all is read as version 0.3.
+ex: An agent offers both 0.3 and 1.0 on its card while partners move over.
+org: Released versions include 0.1.0, 0.2.6, 0.3.0 and 1.0.0, which came out on 12 March 2026. A small fix, 1.0.1, followed in May 2026.
+dia: gate
+> Is there no A2A-Version? | Treat it as 0.3.
+> Is that version unsupported? | Error -32009.
+> Does it lack a required extension? | Error -32008.
+> else | Handle the request.
+t: The A2A-Version label uses only major and minor numbers, such as 1.0.
+t: An A2A request with no version label is treated as version 0.3.
+t: The A2A-Extensions label lists the extensions a client wants to use.
+t: A2A version 1.0 was released on 12 March 2026.
+t: One A2A Agent Card can offer both 0.3 and 1.0 at the same time.
+f: A2A versions are dates, like MCP's. >> A2A uses numbers such as 1.0. MCP uses dates.
+f: A missing A2A-Version label means the newest version. >> It means 0.3.
+f: A2A 1.0 works with 0.3 clients without any extra effort. >> It has breaking changes. An agent must offer both to serve both.
+f: The A2A-Version label should be 1.0.1. >> Patch numbers are left out. It is simply 1.0.
+sc: A request with no label arrives and is handled by the old 0.3 rules.
+sc: A partner is slow to upgrade, so an agent's card lists both an old and a new edition.
+link: card, versionneg, a2aext, bindings
+not: versionneg
+src: A-spec, A-new
+pic: ship, stamp, flag
+
+# a2aerrors | Errors in A2A | TaskNotFoundError, A2A error
+spot: the box of black flags
+def: The agent standard's own list of named failures, each with a fixed code that keeps its meaning in every binding.
+why: Client programs must react properly, and "something went wrong" does not tell them how.
+mem: Nine black flags in a box. One says "Never heard of it", one "Too late", one "Not my job". The last is just a shrug embroidered in gold.
+cmp: They are like the codes on a washing machine: E3 always means the same fault.
+ex: -32001: no such task, or you may not see it.
+ex: -32004: that operation is not supported here.
+ex: -32005: that kind of file is not accepted.
+org: The codes sit in a range left free by JSON-RPC. In HTTP+JSON the same errors appear with ordinary web status codes.
+dia: grid | Some common ones
+> -32001 | Task not found.
+> -32002 | Task cannot be cancelled.
+> -32003 | Push is not supported.
+> -32004 | Operation is not supported.
+> -32005 | Content type is not supported.
+> -32009 | Version is not supported.
+t: Error -32001 in A2A means that the task was not found.
+t: A2A should not reveal whether a hidden task exists, so "not found" is used for both cases.
+t: Error -32004 in A2A means that the operation is not supported.
+t: A2A errors keep the same meaning in every binding.
+f: A2A should tell you "exists, but not allowed" for someone else's task. >> It should answer as if the task were not found.
+f: A failed A2A task is always reported as a protocol error. >> A task that fails is in the failed state. Errors are about the request.
+f: A2A and MCP share the same meaning for every code. >> Codes such as -32002 have had different meanings in each.
+f: A2A errors exist only in JSON-RPC. >> They are mapped to every binding.
+sc: You ask about a colleague's private job and get "not found" instead of "forbidden".
+sc: A client gets -32005 and learns that the other side does not take that file type.
+link: errors, bindings, a2aversion, canceltask
+not: errors
+src: A-spec
+pic: flag, chest, lamp

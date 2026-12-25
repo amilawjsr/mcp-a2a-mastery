@@ -1,0 +1,186 @@
+@ treaty | 3 | The Treaty Hall | How can strangers trust each other at sea? | a2a | hall
+story: Two fleets that have never met sit down in the Treaty Hall. They check passports, compare seals, and agree on extra clauses. No secrets are written in the open letters.
+sum: A2A leans on ordinary web security. The card says how to sign in, and credentials travel outside the messages. Cards can be signed. Extra details are shown only to those who have signed in, and optional extensions add new abilities.
+
+# a2aauth | Sign-in in A2A | security schemes, A2A authentication
+spot: the passport desk
+def: The way agents prove who they are: the card names accepted methods, and credentials travel in web headers, never inside messages.
+why: Companies already have trusted sign-in systems. Reusing them is safer than inventing a new one for agents.
+mem: A desk clerk accepts five kinds of passport, but if you hide one inside a love letter he eats the letter.
+cmp: It is like a building that lists accepted IDs at the door and checks them at the desk, not in the meeting.
+ex: The card says "OAuth 2.0", so the client fetches a token first.
+ex: The token goes in the Authorization header of each request.
+ex: A wrong token gets 401; too little permission gets 403.
+org: The methods follow the OpenAPI standard's list. Version 1.0 dropped two outdated OAuth flows and added one for devices without a browser.
+dia: seq | Client agent, Sign-in service, Remote agent
+> Client agent>Remote agent | read the card | The card names the accepted methods.
+> Client agent>Sign-in service | get a token | The client gets it separately, outside A2A.
+> Client agent>Remote agent | message + token in header | The token rides in the header.
+> Remote agent>Remote agent | check it | Every request is checked.
+> Remote agent>Client agent | result | Work goes ahead.
+t: A2A credentials travel in web headers, not in the message content.
+t: An A2A Agent Card names the accepted sign-in methods in securitySchemes.
+t: A2A supports API keys, HTTP auth, OAuth 2.0, OpenID Connect and mutual TLS.
+t: How a client gets its credentials is outside the A2A protocol.
+t: An A2A server must check the credentials on every request.
+f: A2A invented its own login system. >> It reuses standard web methods.
+f: A2A credentials belong in the text of the first message. >> They belong in headers.
+f: An A2A server checks a client only once. >> It must check every request.
+f: An A2A Agent Card hands out tokens. >> It says which kind is needed. The client gets one elsewhere.
+sc: A card says "OAuth 2.0", so the client gets a token elsewhere and puts it in the request's header.
+sc: A reviewer finds an API key inside a message's text and says it must move to the header.
+link: card, inauth, authflow, token
+not: authflow, token
+src: A-ent, A-spec
+pic: stamp, card, letter
+
+# inauth | Permission in mid-task | AUTH_REQUIRED, in-task authorization
+spot: the closed side door
+def: A pause in which a remote agent says it needs another permission or login before it can go on.
+why: The need for a permission often shows up halfway, when the agent discovers which system it must reach.
+mem: Halfway down a corridor, a door grows a face. "I'll need a note from your bank," it says, and folds its hinges.
+cmp: It is like a builder stopping work until you get the council's permit.
+ex: A travel agent needs access to your airline account to use your points.
+ex: An agent waits for a manager to approve a payment.
+ex: The need travels up a chain: agent C asks B, B asks A, and A asks you.
+org: The state is called TASK_STATE_AUTH_REQUIRED. The specification warns that the state by itself is not permission.
+dia: seq | You, Client agent, Remote agent
+> Client agent>Remote agent | use my points | Work begins.
+> Remote agent>Client agent | AUTH_REQUIRED + link | The task pauses and says what is needed.
+> Client agent>You | please approve | The client passes the need to you.
+> You>Remote agent | sign in separately | You give permission outside the A2A messages.
+> Remote agent>Client agent | WORKING | The task goes on.
+t: An A2A task that needs a permission moves to the auth required state.
+t: Credentials for an A2A auth required task should be supplied outside the messages.
+t: An A2A auth required state is a pause, not an ending.
+t: In a chain of A2A agents, a request for permission can be passed upwards.
+f: An A2A auth required state proves that the user has approved. >> It only says that approval is needed.
+f: An A2A auth required state means the client's own token is wrong. >> A bad token gets a 401. This is about an extra permission for the work.
+f: For A2A auth required, the user should paste a password into the chat. >> Credentials go through a separate secure path.
+f: An A2A auth required state ends the task. >> It is a pause, and work can go on afterwards.
+sc: Halfway through a booking, the agent says it needs access to your airline account and waits.
+sc: A payment job stops until a manager approves it on a separate page.
+link: states, a2aauth, elicurl, inputreq
+not: states, inputreq, a2aauth
+src: A-spec, A-ent
+pic: lock, captain, letter
+
+# signed | Signed Agent Cards | signed card, card signature, JWS
+spot: the sealed nameplate
+def: Agent cards with a digital seal, so that a reader can tell who made them and that nothing was changed.
+why: A forged card could send your work and data to a criminal. A seal exposes the forgery.
+mem: A pirate repaints a ship's nameplate. The wax seal on it screams "THAT IS NOT MY NAME!" until the paint runs off.
+cmp: It is like the seal on a medicine bottle: if it is broken, do not use it.
+ex: A client checks the seal before it trusts the address on the card.
+ex: One changed letter in the address makes the check fail.
+ex: A card carries two seals, from the maker and from a partner.
+org: Version 1.0 introduced it. It uses two existing standards: JWS (RFC 7515) for the seal and JCS (RFC 8785) for a fixed way of writing the JSON.
+dia: flow | Sealing and checking
+> Remove the seal field | The seal cannot cover itself.
+> Write the card in one fixed way | The same content always gives the same bytes.
+> Sign with a private key | Only the maker can do this.
+> Anyone checks with the public key | A change makes the check fail.
+t: A signed A2A Agent Card shows whether the card has been changed.
+t: A2A card signatures use the JWS standard.
+t: Before signing, an A2A Agent Card is written in one fixed form so its bytes always match.
+t: Signing A2A Agent Cards is optional.
+t: An A2A Agent Card can have more than one signature.
+f: Signing an A2A Agent Card hides its contents. >> Anyone can still read it. The seal shows who made it and that it is unchanged.
+f: A signature proves that the A2A agent will behave well. >> It proves where the card came from, not good behaviour.
+f: Every A2A Agent Card must be signed. >> Signing is optional.
+f: The signature on an A2A Agent Card also covers the signatures field. >> That field is left out when signing.
+sc: Someone changes one letter of the web address on an agent's description, and a check exposes it.
+sc: A client uses the maker's public key to confirm that a description is genuine.
+link: card, a2aauth
+not: card
+src: A-spec, A-one
+pic: card, stamp, mask
+
+# extcard | The extended card | extended agent card, GetExtendedAgentCard
+spot: the back room menu
+def: A fuller version of an agent's description, shown only to clients that have signed in.
+why: Some abilities or prices are for partners only. The public version should not give them away.
+mem: You show your badge, the menu grows a second stomach, unfolds twice, and lists dishes that no tourist has ever seen.
+cmp: It is like the members' menu behind the counter.
+ex: The public card shows two skills, and partners see five.
+ex: A client signs in, then calls GetExtendedAgentCard.
+ex: An agent without one answers that it is not configured.
+org: It used to be a top-level field on the card. Version 1.0 moved it under capabilities.
+dia: seq | Client agent, Remote agent
+> Client agent>Remote agent | read public card | Anyone can do this.
+> Remote agent>Client agent | extendedAgentCard: true | It says that more is available.
+> Client agent>Remote agent | sign in + ask for more | The client proves who it is.
+> Remote agent>Client agent | the fuller card | Extra skills appear.
+t: The extended A2A card is shown only after sign-in.
+t: A public A2A card says whether an extended one exists.
+t: The extended A2A card can list skills that the public card leaves out.
+t: The operation for the extended A2A card is GetExtendedAgentCard.
+f: The extended A2A card is public. >> It needs sign-in.
+f: Every A2A agent has an extended card. >> It is optional.
+f: The extended A2A card is only a longer description of the same skills. >> It may contain extra skills and details.
+f: The extended A2A card lives at the well-known address. >> That is the public one. The extended one is fetched by its own operation.
+sc: After signing in, a partner's client sees three extra skills that the public never sees.
+sc: A public description contains a flag saying that a fuller version is available on request.
+link: card, a2aauth, discovery
+not: card
+src: A-spec, A-disc, A-proto
+pic: card, key, scroll
+
+# tenancy | Many agents, one address | multi-tenancy, tenant
+spot: the shared pier
+def: Ways to serve several agents or customers behind one web host and still deliver each request to the right one.
+why: Running a separate host for every agent is costly. Sharing one is common, but requests must not get mixed up.
+mem: One long pier with fifty tiny doors. A crab reads a word on your forehead and throws you, accurately, through the correct door.
+cmp: It is like an office block: one street address and many flat numbers.
+ex: /billing and /support lead to different agents.
+ex: The token itself tells the gateway which agent is meant.
+ex: The card says tenant: "billing", so the client repeats that word in each request.
+org: Support for a tenant field in every request was completed in version 1.0.
+dia: vs | How it routes | Client must
+> By path | A different address for each | Just follow the card
+> By sign-in | From the token or key | Just sign in
+> By tenant field | A word in the request | Repeat the word exactly
+t: In A2A, one host can serve several agents.
+t: If an A2A interface sets a tenant value, the client must repeat it in every request.
+t: The A2A tenant value has no fixed meaning in the protocol.
+t: If an A2A interface has no tenant value, the client must leave the field out.
+f: An A2A tenant is the person who uses the agent. >> It is a routing word chosen by the operator.
+f: An A2A client may invent its own tenant value. >> It must copy the one given on the card.
+f: A2A allows only one agent per web host. >> Several can share one host.
+f: The A2A tenant field replaces sign-in. >> It only helps routing. Sign-in is still needed.
+sc: A card contains the word "billing", and the client repeats it in every request to the shared address.
+sc: A gateway sends /support requests to one agent and /billing requests to another.
+link: card, a2aauth, bindings
+src: A-ten, A-proto
+pic: crab, house, card
+
+# a2aext | A2A extensions | A2A extension
+spot: the extra clauses
+def: Optional additions to the agent standard, each named by a web address, that add data, rules or operations without changing the core.
+why: Payments, special sign-ins and industry rules matter to some and not to all. Add-ons keep the core small.
+mem: Clauses pinned to a treaty with tiny flags. One adds money, one adds lullabies, one demands a password in song. The treaty itself stays dry and unbothered.
+cmp: They are like optional clauses in a contract, which both sides must sign.
+ex: A payments add-on lets agents exchange purchase approvals.
+ex: A time-stamp add-on puts the time on each message.
+ex: A secure-voyage add-on is marked as required, so clients without it are refused.
+org: As of December 2026, none had reached official status. Several are experimental, and others, such as the AP2 payments add-on, are run by outside groups.
+dia: grid | Four kinds
+> Data only | Extra facts on the card.
+> Profile | Extra rules for messages.
+> Method | New operations.
+> State machine | New states or steps.
+t: Each A2A extension is identified by a web address (URI).
+t: A2A extensions are declared on the Agent Card.
+t: A client switches on A2A extensions with the A2A-Extensions label.
+t: An A2A extension must not change the core data structures.
+t: An A2A extension can be marked as required by the agent.
+f: A2A extensions are on for everyone by default. >> The client must ask for them.
+f: An A2A extension may remove fields from the core messages. >> It must not change the core.
+f: The web address of an A2A extension must open a page. >> It is only a unique name. It need not open anything.
+f: A2A extensions and MCP extensions can be swapped. >> They belong to different protocols, though the idea is similar.
+sc: An agent-to-agent payment add-on is named by a web address and switched on in a request label.
+sc: Two agents agree to add time stamps to every message without changing the core rules.
+link: extensions, a2aversion, card, neighbours
+not: extensions
+src: A-ext, A-extl
+pic: scroll, flag, coin

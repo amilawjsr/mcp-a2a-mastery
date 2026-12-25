@@ -1,0 +1,345 @@
+@ log | 3 | The Voyage Log | How do two agents keep track of one piece of work? | a2a | book
+story: On the table lies the Voyage Log. Every job gets a page with a number. Letters are pasted in, goods are listed, and when a page is finished it is sealed with wax and never changed again.
+sum: Agents talk in messages made of parts. When work takes time, the remote agent opens a task with a life of its own. Results come back as artifacts. Finished tasks are sealed; changes start a new task in the same context.
+
+# message | Messages | message, messages
+spot: the pasted letters
+def: One turn of talk between two agents, with a sender role, a unique id and one or more pieces of content.
+why: Agents must exchange requests, questions and comments before and during the work, not only final results.
+mem: A letter glues itself into the log and says in a tiny voice "I am from the customer", then sneezes glitter.
+cmp: It is like one bubble in a chat.
+ex: "Please find a hotel near the station", with role ROLE_USER.
+ex: "Which nights?", with role ROLE_AGENT.
+ex: "Use this photo", with a picture attached.
+org: The two role names were spelled "user" and "agent" before version 1.0 changed the style.
+dia: parts | One message
+> messageId | A unique id made by the sender.
+> role | ROLE_USER or ROLE_AGENT.
+> parts | The content: text, files or data.
+> contextId | Optional: which conversation.
+> taskId | Optional: which piece of work.
+> referenceTaskIds | Optional: earlier work it refers to.
+t: An A2A message has the role ROLE_USER or ROLE_AGENT.
+t: Every A2A message needs a unique messageId from its sender.
+t: An A2A message contains one or more parts.
+t: An A2A message can refer to earlier tasks for background.
+t: Finished results should not be delivered in A2A messages, but in artifacts.
+f: ROLE_USER means that a human typed the A2A message. >> It means the message came from the client side, which may be an agent.
+f: An A2A message can hold only one piece of text. >> It can hold several parts of different kinds.
+f: A2A messages are the right place for final results. >> Results belong in artifacts. Messages are for talking.
+f: The server creates the messageId for every A2A message. >> Whoever writes the message creates its id.
+sc: One turn of talk arrives with a sender role, an id and two pieces of content.
+sc: "Which nights do you need?" is sent back by the remote agent in the middle of a job.
+link: part, artifact, task, contextid
+not: part
+src: A-spec, A-proto
+pic: letter, parrot, captain
+
+# part | Parts | part, parts
+spot: the mixed crates
+def: The smallest piece of content, holding exactly one thing: text, raw file bytes, a link to a file, or structured data.
+why: Real work mixes words, pictures and tables. One simple container for each piece handles them all.
+mem: Crates of the same size: one hums a poem, one holds a wet fish, one holds only a treasure map, one is full of neatly stacked numbers.
+cmp: It is like an email's attachments: each one is a separate thing with its own type.
+ex: {"text": "See the photo"} next to {"url": "https://…/car.jpg", "mediaType": "image/jpeg"}.
+ex: {"data": {"nights": 3, "city": "Rome"}} for values that a program can read.
+ex: {"raw": "iVBOR…", "filename": "map.png"} for a small picture sent inside the message.
+org: Before version 1.0 there were three separate kinds of part, marked by a "kind" label. Version 1.0 merged them into one.
+dia: grid | Exactly one of these
+> text | Plain words.
+> raw | A file's bytes, written as base64 text.
+> url | A link to a file somewhere else.
+> data | Structured JSON values.
+t: An A2A part must contain exactly one of text, raw, url or data.
+t: An A2A part can state its mediaType, such as image/png.
+t: A2A parts are used in both messages and artifacts.
+t: The raw field of an A2A part carries file bytes inside the message.
+t: Version 1.0 of A2A merged the older separate part types into one.
+f: One A2A part can hold text and a file together. >> Each part holds one thing. Use two parts.
+f: The url field of an A2A part contains the file itself. >> It contains a link. The raw field holds the bytes.
+f: A2A parts still need a "kind" field in version 1.0. >> That field was removed.
+f: A2A parts appear only in messages. >> Artifacts are made of parts too.
+sc: A single container holds a link to a photo and says its type is image/jpeg.
+sc: To send words and a table together, an agent uses two containers, one for each.
+mc: You need to send a large video. Which field avoids putting its bytes in the message? >> url >> raw ;; text ;; data >> A link keeps the message small. The raw field would carry every byte.
+link: message, artifact
+not: message
+src: A-proto, A-new, A-key
+pic: crate, fish, map
+
+# artifact | Artifacts | artifact, artifacts
+spot: the finished cargo
+def: A finished output of a task, such as a document, picture or table, made of one or more parts.
+why: Results must be easy to find, name and collect. They should not be buried in the chat.
+mem: A trapdoor opens and up rises a gleaming object under a glass dome, with a label and a tiny trumpet fanfare. It is a very good sandwich.
+cmp: It is like the finished cake, as opposed to the talk about icing.
+ex: "itinerary.pdf" from a travel agent.
+ex: A corrected photo with the name "sail-red".
+ex: A long report that arrives in chunks.
+org: The split between talk and output has been part of the standard since the first version.
+dia: vs | Message | Artifact
+> Purpose | Talk and questions | The finished result
+> Belongs to | A conversation turn | A task
+> Has a name? | No | Yes, usually
+> Example | "Which colour?" | poster.png
+t: An A2A artifact is an output of a task.
+t: An A2A artifact is made of one or more parts.
+t: An A2A artifact has an id that is unique within its task.
+t: A2A artifacts can be streamed in chunks.
+t: When refining a result, an agent should keep the same artifact name.
+f: An A2A artifact is any message from the agent. >> It is a finished output, not a turn of talk.
+f: An A2A artifact can only be a file. >> It can hold text, data or files.
+f: The remote agent keeps track of which artifact version is the latest for you. >> The client is the one that must track versions.
+f: An A2A artifact must arrive all at once. >> It can be sent in chunks.
+sc: The finished itinerary arrives with a name, an id and two parts inside.
+sc: A long report is delivered piece by piece as the official output of a job.
+link: part, message, task, streaming, refine
+not: message
+src: A-proto, A-life, A-key
+pic: chest, trumpet, anchor
+
+# task | The task | task, tasks
+spot: the numbered page
+def: A tracked piece of work with its own id, a current state and a place for its results.
+why: When work takes time, both sides need one shared thing to point at, check, pause or cancel.
+mem: A page with legs marches across the desk. On its chest is a number, on its back a flag that changes colour as it works.
+cmp: It is like a repair ticket at a garage.
+ex: "Translate this 200-page manual" becomes id 7f3…, state working.
+ex: Two days later the same id shows completed, with a file attached.
+ex: You ask for its status from another device, using only the id.
+org: It is A2A's central object. The remote agent makes the id, never the client.
+dia: parts | Inside a task
+> id | Made by the remote agent.
+> contextId | The larger conversation it belongs to.
+> status | The state now, with an optional message.
+> artifacts | The outputs so far.
+> history | Messages exchanged.
+t: An A2A task has an id that is created by the server.
+t: An A2A task always has a current state.
+t: An A2A task can hold artifacts and a history of messages.
+t: An A2A task lets a client check on work after losing its connection.
+t: The client must not make up a new id for an A2A task.
+f: The client creates the id of an A2A task. >> The server does.
+f: Every A2A message creates a task. >> An agent may simply reply with a message.
+f: An A2A task ends when the connection closes. >> It lives on, and can be checked later by its id.
+f: An A2A task is a single question and answer. >> It can include many messages and last for days.
+sc: A job gets a number, a changing status and a place for results, and can be checked tomorrow.
+sc: From a second device, you look up the same piece of work using only its id.
+link: states, artifact, contextid, msgortask, taskext
+not: states, taskext
+src: A-proto, A-life
+pic: ticket, robot, flag
+
+# msgortask | Reply with a message or a task? | message or task
+spot: the fork in the jetty
+def: The remote agent's choice between a quick direct answer and opening tracked work.
+why: A greeting needs no paperwork, but a two-day job does. The agent that does the work is best placed to judge.
+mem: A fork in the jetty. One sign says "Quick chat", the other "Paperwork". A crab with a clipboard points you with great confidence.
+cmp: It is like asking a shop assistant: some questions get an answer, others an order form.
+ex: "Do you sell sails?" gets a plain "Yes, three sizes."
+ex: "Make me a sail" opens tracked work.
+ex: An agent chats first to agree on details, then opens the work.
+org: The Life of a Task guide names three styles of agent: message-only, task-making, and a hybrid that does both.
+dia: gate
+> Can it be answered at once? | Reply with a message.
+> Are details still being agreed? | Keep replying with messages.
+> Will the work take time or need tracking? | Open a task.
+> else | A message is enough.
+t: In A2A, the remote agent decides whether to reply with a message or a task.
+t: A plain message suits quick answers in A2A.
+t: A hybrid A2A agent uses messages to agree on scope, then a task to do the work.
+t: An A2A client must be ready to receive either a message or a task.
+f: In A2A, the client chooses whether a task is created. >> The remote agent decides.
+f: An A2A agent must always open a task. >> A message-only agent is allowed.
+f: A plain A2A message reply can be cancelled later. >> Only tasks can be tracked and cancelled.
+f: An A2A task is better in every case. >> For quick answers it is needless paperwork.
+sc: "Do you ship to Peru?" gets a plain yes, but "Ship 40 crates to Peru" gets tracked work.
+sc: A client's code must handle two possible kinds of reply to the very same request.
+link: task, message, sendmodes
+not: task, message
+src: A-life
+pic: crab, map, ticket
+
+# states | Task states | task state, lifecycle, life cycle
+spot: the row of eight flags
+def: The named stages a piece of A2A work can be in, from first receipt to its end.
+why: Both sides must agree on what "not finished" means: still working, waiting for you, or over.
+mem: Eight flags on a line. Two wave, two tap their watches and glare at you, and four lie down and refuse ever to get up again.
+cmp: They are like parcel tracking: received, on its way, waiting for you, delivered or returned.
+ex: SUBMITTED, then WORKING, then COMPLETED: a smooth job.
+ex: WORKING, then INPUT_REQUIRED, then WORKING again: it needed an answer.
+ex: SUBMITTED, then REJECTED: the agent will not do it.
+org: In version 1.0 the names gained the prefix TASK_STATE_ and capital letters, so "working" became TASK_STATE_WORKING.
+dia: state | SUBMITTED / WORKING / INPUT_ REQUIRED, AUTH_ REQUIRED / COMPLETED, FAILED, CANCELED, REJECTED
+> SUBMITTED>WORKING | The job was received and work begins.
+> WORKING>INPUT_ REQUIRED | The agent needs an answer from you.
+> INPUT_ REQUIRED>WORKING | You answered, so work goes on.
+> WORKING>AUTH_ REQUIRED | The agent needs a permission or a login.
+> AUTH_ REQUIRED>WORKING | It was granted, so work goes on.
+> WORKING>COMPLETED | The job is finished. This state is final.
+t: A2A has four final task states: completed, failed, canceled and rejected.
+t: A2A has two interrupted task states: input required and auth required.
+t: A2A's submitted state means that the work was received but may not have started.
+t: A2A's rejected state means that the agent decided not to do the work.
+t: A2A's failed state means that the work ended with an error.
+f: In A2A, "failed" and "rejected" mean the same. >> Failed means it tried and hit an error. Rejected means it chose not to do it.
+f: In A2A, "input required" is a final state. >> It is a pause. Work goes on once the answer arrives.
+f: A2A has five task states. >> It has eight named states. MCP's Tasks extension is the one with five.
+f: A canceled A2A task can be restarted. >> Canceled is final. A new task is needed.
+sc: A job is marked REJECTED: the agent never tried, because the request broke its rules.
+sc: You sort eight flags into "active", "paused" and "over".
+mc: Which set holds only final A2A states? >> Completed, failed, canceled, rejected >> Completed, failed, input required, canceled ;; Submitted, working, completed, failed ;; Rejected, auth required, failed, completed >> Input required and auth required are pauses, not endings.
+link: task, inputreq, inauth, terminal, canceltask
+not: task, inputreq, inauth, terminal
+src: A-proto, A-life, A-new
+pic: flag, flag, clock
+
+# inputreq | Input required | INPUT_REQUIRED, input required
+spot: the tapping foot
+def: A paused state in which the remote agent has asked a question and waits for the client's answer before going on.
+why: Few requests are perfect. A pause lets the agent ask, instead of guessing or failing.
+mem: A giant foot taps on the deck beside your page. Tap. Tap. It stops only when you say "Tuesday".
+cmp: It is like a tailor pausing with pins in their mouth to ask, "Long or short sleeves?"
+ex: "Which day?" You reply with the same taskId and work goes on.
+ex: "Window or aisle?" comes with two choices.
+ex: The client agent answers by itself, because it already knows the user's taste.
+org: Multi-turn talk is one of A2A's main reasons to exist. MCP reaches a similar goal with its own multi round-trip requests.
+dia: seq | Client agent, Remote agent
+> Client agent>Remote agent | book a table | The client asks for work.
+> Remote agent>Client agent | INPUT_REQUIRED: for how many? | The task pauses with a question.
+> Client agent>Remote agent | four people, same taskId | The answer names the same task.
+> Remote agent>Client agent | WORKING | The task goes on.
+> Remote agent>Client agent | COMPLETED | The table is booked.
+t: To answer an A2A task that needs input, the client sends a message with the same taskId.
+t: An A2A task that needs input is paused, not finished.
+t: The question for an A2A task that needs input is carried in the status message.
+t: The client agent may answer a question itself or ask its user.
+f: To answer a paused A2A task, the client starts a new task. >> It sends a message with the same taskId.
+f: A paused A2A task has failed. >> It is only waiting for an answer.
+f: Only a human may answer a paused A2A task. >> The client agent can answer if it knows.
+f: A paused A2A task gives its id to another job. >> The id stays with this task.
+sc: Work stops with the question "For how many people?" and goes on once "four" arrives with the same id.
+sc: An agent holding pins in its mouth waits for "long or short sleeves?" to be answered.
+link: states, mrtr, inauth, elicit
+not: states, inauth
+src: A-life, A-spec
+pic: glove, clock, bell
+
+# contextid | The context id | contextId
+spot: the ribbon round the pages
+def: A label that ties together all the messages and tasks belonging to one larger conversation.
+why: One goal can need many pieces of work. The label lets an agent recall what was said across all of them.
+mem: A long red ribbon loops through ten pages. Pull one end and all ten jump up shouting, "We're together!"
+cmp: It is like a project folder that holds many separate job tickets.
+ex: Flight, hotel and tour are three tasks under one label.
+ex: "Make it cheaper" makes sense, because the label points to the earlier talk.
+ex: A new topic starts a new label.
+org: The server usually creates it. The same id is not a password, so the server must still check who is asking.
+dia: hub | contextId
+> Task: flight | Completed.
+> Task: hotel | Working.
+> Task: tour | Submitted.
+> Messages | The talk around them all.
+t: An A2A contextId can group several tasks and messages.
+t: If a message gives only a taskId, the A2A server works out the contextId from it.
+t: If the contextId and taskId in an A2A message do not match, the server must reject it.
+t: A new A2A task can share the contextId of a finished one.
+f: An A2A contextId identifies one task. >> It groups many. The taskId identifies one.
+f: An A2A contextId is the model's context window. >> It is only a label that groups related work.
+f: Knowing an A2A contextId proves you may read its tasks. >> The server must still check who you are.
+f: Every A2A message must include a contextId from the client. >> It is optional for the client. The server can supply one.
+sc: Three separate jobs, a flight, a hotel and a tour, are tied together by one shared label.
+sc: "Now make it cheaper" is understood because the new job carries the same grouping label.
+link: task, message, refine, parallel, context
+not: task
+src: A-life, A-key, A-proto
+pic: rope, letter, ticket
+
+# terminal | Sealed tasks | terminal state, immutable, terminal
+spot: the wax seal
+def: The rule that once a task reaches a final state it can never be restarted or changed.
+why: A finished record that can shift is no record at all. Fixed endings make results safe to refer to.
+mem: Hot wax drops on the page and hardens. You push with both hands. The page yawns and says, "I am history, darling."
+cmp: It is like a signed contract: for changes, you write a new one.
+ex: You message a completed task and get an error.
+ex: You want a red sail instead of blue, so a new task is opened.
+ex: Reports can link to a finished task for years.
+org: The Life of a Task guide explains the reasons: clean records, simple tracking and a clear line between units of work.
+dia: gate
+> Is the task in a final state? | No more messages. Start a new task.
+> Is it waiting for input? | Send the answer with the same taskId.
+> Is it still working? | Follow it, or ask to cancel.
+> else | Check its state first.
+t: A finished A2A task cannot be restarted.
+t: Changing the result of a finished A2A task needs a new task.
+t: Sending a message to a finished A2A task gives an error.
+t: Fixed A2A tasks make a clear record of each request and its result.
+f: A completed A2A task can be reopened with a new message. >> It cannot. A new task is needed.
+f: A failed A2A task goes back to working after a while. >> Failed is final.
+f: Sealing an A2A task deletes its results. >> The results stay available.
+f: Only completed A2A tasks are sealed. >> Failed, canceled and rejected ones are too.
+sc: You message a job that was completed yesterday, and the server answers with an error.
+sc: A record of finished work is relied on for years because nothing in it can shift.
+link: states, refine, canceltask
+not: states, refine
+src: A-life
+pic: stamp, scroll, candle
+
+# refine | Refining a result | refinement, referenceTaskIds
+spot: the second page
+def: Asking for a change to finished work by opening a new task that points back to the old one.
+why: People often want "the same, but…". Since finished work is sealed, a clean link to it is needed.
+mem: The sealed page grows a second head on a new page. The new one points backwards and says, "Like him, but red."
+cmp: It is like ordering a repeat with changes: "Same as order 512, but in blue."
+ex: "Make the sail red" with the old task's id as a reference.
+ex: The new picture keeps the name "sail" so both versions can be matched.
+ex: If it is unclear which picture you mean, the agent asks.
+org: The Life of a Task guide gives an example of a sailboat picture that is changed to red in a second task.
+dia: seq | Client agent, Remote agent
+> Client agent>Remote agent | draw a boat | The first request.
+> Remote agent>Client agent | task 1 done: boat | The first result. Task 1 is sealed.
+> Client agent>Remote agent | red, please (see task 1) | Same context, with a reference to task 1.
+> Remote agent>Client agent | task 2 done: boat | A new version under the same name.
+t: In A2A, refining a finished result creates a new task.
+t: An A2A refinement keeps the same contextId.
+t: An A2A refinement can point to earlier work with referenceTaskIds.
+t: After an A2A refinement, the client keeps track of which version is the latest.
+f: An A2A refinement edits the old task. >> The old one is sealed. A new task is made.
+f: An A2A refinement must start a new contextId. >> It normally stays in the same context.
+f: An A2A refinement should give the output a new name each time. >> Keeping the same artifact name makes versions easy to match.
+f: In A2A, the agent must guess if it is unclear which result to change. >> It should ask.
+sc: "The same boat, but red" opens a second job that points back to the first.
+sc: Two versions of "poster" exist, from two linked jobs in one conversation.
+link: terminal, contextid, artifact
+not: terminal
+src: A-life
+pic: letter, flag, ship
+
+# parallel | Parallel tasks | parallel tasks, parallel follow-ups
+spot: the many-armed page
+def: Running several related pieces of work at once inside one conversation, where some may depend on others.
+why: A trip needs a hotel and an activity. There is no reason to wait for one before starting the other.
+mem: An octopus works on four pages at once. One arm keeps slapping another: "Not yet! Wait for the hotel!"
+cmp: It is like cooking: boil the pasta and chop the salad together, but wait for the pasta before adding the sauce.
+ex: First a flight to Helsinki is booked.
+ex: Then the hotel and a snowmobile trip run side by side.
+ex: A spa visit is added to the hotel booking once that is done.
+org: The Helsinki trip is the worked example in A2A's Life of a Task guide.
+dia: flow | One trip, four tasks
+> Task 1: flight | Must finish first, because the dates depend on it.
+> Task 2: hotel, with Task 3: snowmobile | Both start after the flight and run side by side.
+> Task 4: spa | Starts after the hotel task and refers to it.
+t: Several A2A tasks can run at the same time in one contextId.
+t: One A2A task can depend on the result of another.
+t: Each parallel A2A task has its own id and state.
+t: Splitting work into A2A tasks lets each part be tracked separately.
+f: Only one A2A task may be active in a context. >> Several can run side by side.
+f: Parallel A2A tasks share one state. >> Each has its own.
+f: Parallel A2A tasks must be sent to different agents. >> One agent can run several.
+f: If one parallel A2A task fails, all the others must fail. >> Each has its own outcome.
+sc: After the flight is booked, the hotel and the snowmobile trip are arranged at the same time.
+sc: Three jobs move at different speeds within one conversation, each with its own state.
+link: contextid, task, refine
+not: contextid
+src: A-life
+pic: octopus, ticket, clock

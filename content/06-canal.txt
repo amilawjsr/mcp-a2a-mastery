@@ -1,0 +1,220 @@
+@ canal | 2 | The Canals | How do the messages actually travel? | mcp | bridge
+story: The messages are ready, but someone must carry them. A short private pipe runs through the ship's own hull. Outside, a wide public canal reaches the whole world, with gates, labels and a few crocodiles.
+sum: On one machine, MCP uses stdio, a pair of plain text streams. Across a network it uses Streamable HTTP, one web address that takes POST requests and may stream the reply. Older apps used sessions, so careful programs support both eras.
+
+# stdio | The stdio transport | stdio, standard input and output
+spot: the pipe in the hull
+def: A way to carry messages where the app starts the server as a helper program and the two talk through plain input and output text streams.
+why: On one machine you need no web address, no port and no sign-in. Every operating system already has these streams.
+mem: A pipe runs through the ship's wall. You whisper into one end, and a hamster at the other end whispers back, one line at a time, never two.
+cmp: It is like two tin cans joined by a string between bunk beds.
+ex: A desktop app starts a file server with one command and speaks to it at once.
+ex: A stray print("hello") in the server's code breaks the link, because only MCP messages belong there.
+ex: Keys are handed over through environment settings when the program starts.
+org: It has been in MCP since the first release. The name is short for "standard input and output", an idea from Unix.
+dia: seq | App, Server program
+> App>Server program | start it | The app launches the server as a helper program.
+> App>Server program | one line on stdin | Each message is one line of JSON.
+> Server program>App | one line on stdout | Replies come back as lines too.
+> Server program>Server program | logs go to stderr | Log text uses a separate side stream.
+> App>Server program | close stdin | To finish, the app closes the input and waits for it to exit.
+t: In the stdio transport, the app starts the server as a child process.
+t: In the stdio transport, each message sits on its own line with no line breaks inside.
+t: In the stdio transport, a server may write only MCP messages to standard output.
+t: In the stdio transport, log text may be written to standard error.
+t: To shut a stdio server down, the client first closes its input stream and waits.
+f: The stdio transport connects to servers across the internet. >> It works between programs on one machine.
+f: A stdio server can print log lines to standard output. >> That stream is for MCP messages only. Logs go to standard error.
+f: The stdio transport uses OAuth sign-in. >> It should not. Credentials come from the environment instead.
+f: A stdio message may span several lines. >> A new line marks the end of a message, so none may appear inside.
+sc: An app launches a helper program and swaps one-line messages with it, with no network involved.
+sc: A server breaks because a stray debug line was printed into the same stream as its messages.
+mc: A local server's author adds print statements for debugging and the link breaks. Why? >> The text landed in the stream reserved for messages >> The server ran out of ids ;; The app needs a new token ;; Printing closes the network port >> Only MCP messages may go to standard output. Logs belong on standard error.
+link: localremote, http, layers, localrisk
+not: localremote
+src: M-stdio
+pic: tube, robot, rope
+
+# http | Streamable HTTP | Streamable HTTP
+spot: the great lock gate
+def: The web transport for MCP: one address that takes each message as a POST and answers with either plain JSON or a stream.
+why: Servers shared by many people must live online, and ordinary web machinery can then route, protect and scale them.
+mem: One huge lock gate with a single slot. Post a letter in and out comes either a neat postcard or a fire hose of postcards.
+cmp: It is like one counter at the post office that handles every kind of request.
+ex: POST https://example.com/mcp carries a tools/call and gets JSON back.
+ex: A slow search answers as a stream: two progress notes, then the result.
+ex: A notification sent this way gets the bare answer 202 Accepted.
+org: It replaced the older HTTP+SSE transport in March 2025. In July 2026 it became simpler still: no sessions, no GET stream and no resuming.
+dia: gate
+> Is the Origin header bad? | 403 Forbidden.
+> Do the headers disagree with the body? | 400, error -32020.
+> Is it a notification? | 202 Accepted, with no body.
+> Is there news to send on the way? | Reply as a stream.
+> else | Reply with plain JSON.
+t: Streamable HTTP uses a single endpoint that accepts POST requests.
+t: A Streamable HTTP reply is either plain JSON or a stream of events.
+t: A Streamable HTTP client must say it accepts both JSON and event streams.
+t: In the 2026-07-28 revision, a GET request to the MCP endpoint is answered with 405.
+t: If a Streamable HTTP reply is cut off, the client must send the request again, because streams cannot be resumed.
+f: Streamable HTTP always replies with a stream. >> It may answer with plain JSON or with a stream.
+f: Streamable HTTP uses one address for each tool. >> One endpoint handles every method.
+f: Streamable HTTP needs a session id in every request. >> Sessions were removed in the 2026-07-28 revision.
+f: Streamable HTTP is the same as the older HTTP+SSE transport. >> It replaced that one, which needed two endpoints.
+sc: A single web address accepts every call, and answers with either one JSON reply or a flow of events.
+sc: A hosted server sits behind an ordinary web gateway, and every message reaches it as a POST.
+link: stdio, sse, headers, origin, sessions
+not: sse
+src: M-http, M-chg
+pic: bridge, letter, trumpet
+
+# sse | Server-Sent Events | SSE
+spot: the dripping pipe
+def: A simple web standard that keeps one reply open so a server can send a series of small text events over time.
+why: Some answers arrive bit by bit. Both MCP and A2A needed a well-known way to deliver them.
+mem: A tap that never quite shuts. Each drip lands in a bucket as a tiny postcard, and you read the story one drip at a time.
+cmp: It is like a live text commentary of a football match on a page you keep open.
+ex: An MCP tool sends "20% done", then "80% done", then the final result down one reply.
+ex: An A2A agent sends a report paragraph by paragraph.
+ex: A quiet line gets a small comment now and then so that no gateway cuts it off.
+org: It is an older web standard, not made for AI. MCP and A2A both adopted it instead of inventing their own.
+dia: seq | Client, Server
+> Client>Server | POST a request | The client asks and says it accepts events.
+> Server>Client | event: started | The reply opens and stays open.
+> Server>Client | event: 60% done | More events follow on the same reply.
+> Server>Client | event: result | The final event holds the answer.
+> Server>Server | close | The stream ends.
+t: Server-Sent Events flow one way, from server to client.
+t: Server-Sent Events travel on an ordinary HTTP reply that stays open.
+t: Both MCP and A2A use Server-Sent Events for streaming over HTTP.
+t: The media type of a Server-Sent Events reply is text/event-stream.
+f: Server-Sent Events carry messages in both directions. >> They only flow from server to client.
+f: Server-Sent Events were invented for A2A. >> They are an older web standard.
+f: MCP dropped Server-Sent Events in July 2026. >> It dropped the separate GET stream. Replies can still be event streams.
+f: Server-Sent Events need a new connection for each event. >> Many events travel on one open reply.
+sc: One open web reply slowly delivers eight small text messages, all in the same direction.
+sc: A reply marked text/event-stream brings a draft one paragraph at a time.
+link: http, streaming, progress
+not: http, streaming
+src: M-http, A-async
+pic: tube, card, card
+
+# headers | Routing headers | Mcp-Method, Mcp-Name, headers
+spot: the labels on the barges
+def: Short labels copied from the message onto the outside of the web request, so gateways can act without opening it.
+why: A gateway that must open and read every message is slow. A label on the outside lets it route, limit or block at a glance.
+mem: Barges float past wearing hats that read "TOOLS/CALL: SEARCH". One wears a false hat, and a goose at the gate honks and sinks it.
+cmp: They are like the label on a parcel: the sorter reads the label, not the contents.
+ex: Mcp-Method: tools/call and Mcp-Name: search sit in the headers.
+ex: A gateway allows 10 calls a minute to "export" and 1,000 to "search".
+ex: A server marks "region" to be copied into a header, so requests go to the right data centre.
+org: They were added in the 2026-07-28 revision through SEP-2243.
+dia: parts | Outside of the request
+> MCP-Protocol-Version | The rulebook edition.
+> Mcp-Method | Which action is asked for, such as tools/call.
+> Mcp-Name | Which tool, resource or prompt.
+> Mcp-Param-… | A chosen argument, such as a region.
+t: The Mcp-Method header is required on MCP web requests in the 2026-07-28 revision.
+t: The Mcp-Name header is required for tools/call, resources/read and prompts/get.
+t: If an MCP header disagrees with the message body, the server must reject the request.
+t: A mismatch between MCP headers and body gives error -32020.
+t: Secret values should never be copied into MCP routing headers.
+f: MCP routing headers replace the message body. >> They repeat parts of it. The body is still needed.
+f: If an MCP header and the body disagree, the server uses the header. >> It must reject the request.
+f: MCP routing headers are used on stdio too. >> They belong to the web transport.
+f: An API key is a good value to copy into a routing header. >> Headers are often logged, so secrets must stay out.
+sc: A gateway limits calls to one costly tool without ever opening the messages.
+sc: A request is refused because its outside label says "search" while its contents say "delete".
+mc: Why must a server compare the outside labels with the message inside? >> A false label could slip past a gateway's rules >> Labels make the message shorter ;; The body may arrive before the label ;; Labels hold the user's password >> If the gateway trusts one thing and the server runs another, the rules can be dodged.
+link: http, meta, versionneg
+src: M-http, B-ga
+pic: boat, card, gull
+
+# origin | Origin checks | Origin header, DNS rebinding
+spot: the crocodile gate
+def: A check on which website a browser request came from, so that a hostile page cannot secretly drive a server on your machine.
+why: A trick called DNS rebinding can make a web page's address suddenly point at your own computer. The check spots the stranger.
+mem: A crocodile in a doorman's cap asks each boat, "And where have YOU come from?" Boats from Evil-Dot-Com become lunch.
+cmp: It is like a doorman asking "Who sent you?" even when the visitor is already in the lobby.
+ex: A page on evil.example tries to call a server on your laptop and gets 403 Forbidden.
+ex: A local web server listens only on 127.0.0.1, so other machines cannot reach it.
+ex: A developer lists the few sites that may connect and refuses the rest.
+org: It has been a rule since the web transport first appeared. In November 2025 the answer was fixed as 403 Forbidden.
+dia: seq | Evil page, Browser, Local server
+> Evil page>Browser | visit me | You open a harmful page by accident.
+> Evil page>Browser | call "my" address | Its address now secretly points at your own machine.
+> Browser>Local server | Origin: evil.example | The browser still says where the page came from.
+> Local server>Browser | 403 Forbidden | The server sees the stranger and refuses.
+t: MCP servers on the web transport must check the Origin header.
+t: An invalid Origin header should be answered with 403 Forbidden.
+t: Origin checks protect against DNS rebinding attacks.
+t: A local MCP web server should listen only on 127.0.0.1.
+f: Origin checks prove which user is calling. >> They show which website a browser request came from. They do not identify a person.
+f: A server on your own machine needs no Origin check. >> It is exactly the kind of server the attack aims at.
+f: DNS rebinding steals passwords by guessing them. >> It makes a web address point at your machine, so a page can reach local servers.
+f: Listening on every network address is safest for a local server. >> It should listen on 127.0.0.1 only.
+sc: A web page's address suddenly points at your own laptop, but the helper program there refuses it with a 403.
+sc: A server asks which website a browser request came from before it answers.
+link: http, localrisk, ssrf
+src: M-http
+pic: crocodile, boat, stamp
+
+# sessions | The old session model | initialize, session, Mcp-Session-Id
+spot: the abandoned toll booth
+def: How MCP worked until November 2025: an opening handshake, then a remembered conversation between one client and one server.
+why: It suited single-user programs on one machine. You still need to know it, because many running servers use it.
+mem: A cobwebbed toll booth where a skeleton still shakes hands and hands out numbered wristbands to nobody.
+cmp: It is like a phone call: you greet, you both remember, and if the line drops you start again.
+ex: An older client sends initialize, and the server replies with an Mcp-Session-Id header.
+ex: The next request must reach the same machine, or it fails.
+ex: A server restart throws every caller out.
+org: It was used in revisions 2024-11-05 to 2025-11-25. Running it at scale was painful, which led to the change.
+dia: seq | Client, Server
+> Client>Server | initialize | The client opens with a handshake.
+> Server>Client | features + session id | The server replies and gives an id.
+> Client>Server | initialized | The client confirms that it is ready.
+> Client>Server | tools/list + session id | Every later request leans on that session.
+t: In the old session model, the client had to send initialize first.
+t: The old session model was used in revisions up to 2025-11-25.
+t: Over the web, the old session model used an Mcp-Session-Id header.
+t: The old session model made it hard to spread requests over many machines.
+t: The old session model let servers send requests to clients.
+f: The old session model is still the current way MCP works. >> The 2026-07-28 revision removed it.
+f: The old session model needed no opening messages. >> It began with an initialize handshake.
+f: The old session model was dropped because it was insecure. >> The main reason was scaling and reliability.
+f: No server uses the old session model today. >> Many still do, so careful apps can speak both.
+sc: An older server insists on a greeting first, then hands out an id that every later request must repeat.
+sc: A team must send each user back to the same machine, because that machine remembers them.
+link: stateless, eras, http
+not: stateless, eras
+src: M-ver, M-chg, B-ga
+pic: ticket, mask, rope
+
+# eras | Modern, legacy and dual-era | dual-era, legacy, era
+spot: the bilingual pilot
+def: Three labels for programs by which generation of the rules they speak: only the new one, only the old one, or both.
+why: The change in July 2026 broke old habits. These labels tell you which pairs of programs can still work together.
+mem: A two-headed pilot: one head speaks in postcards, the other insists on shaking hands. Ships of any age follow him happily.
+cmp: It is like a shop that accepts both old and new banknotes during a changeover.
+ex: A new client tries a new-style request. The server fails it, so the client falls back to the old handshake.
+ex: A server answers new-style requests and old handshakes at the same address.
+ex: An old client meets a new-only server and simply cannot connect.
+org: These names come from the versioning page of the 2026-07-28 revision, which includes a full table of who works with whom.
+dia: vs | New-only server | Both-era server
+> New-only client | Works | Works
+> Old-only client | Fails | Works
+> Both-era client | Works | Works, stays new
+t: In MCP, a modern program speaks 2026-07-28 or later.
+t: In MCP, a legacy program speaks 2025-11-25 or earlier and starts with initialize.
+t: A dual-era MCP server can serve old and new clients at the same address.
+t: A legacy MCP client cannot talk to a modern-only server.
+t: Over stdio, a dual-era MCP client can test a server by sending server/discover.
+f: A modern-only MCP client can talk to a legacy-only server. >> That pair fails. One side must speak both.
+f: Old MCP clients upgrade themselves when they meet a new server. >> They have no way to move forward by themselves.
+f: A dual-era MCP server needs two separate addresses. >> It may serve both kinds at one address.
+f: MCP eras are the names of paid plans. >> They describe which generation of the protocol a program speaks.
+sc: A server answers both a greeting-first client and one whose every request stands alone.
+sc: A client tests a server with one new-style request, then falls back to the old handshake when that fails.
+link: sessions, versionneg, stateless, depr
+not: sessions, versionneg
+src: M-ver
+pic: captain, letter, glove

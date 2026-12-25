@@ -1,0 +1,349 @@
+@ ware | 1 | Warehouse Row | What can a server actually offer? | mcp | warehouse
+story: Three great warehouses stand in a row. The model holds the key to the first, the app holds the key to the second, and you hold the key to the third. Mix up the keys and the whole street goes wrong.
+sum: Servers offer three things. Tools are actions the model chooses. Resources are data the app reads. Prompts are templates the user picks. Lists come in pages and carry a freshness date.
+
+# control | Who controls what | control
+spot: the three key hooks
+def: The split of power over the three server features: the model picks tools, the app picks resources, and the user picks prompts.
+why: Different things call for different deciders. Asking "who starts this?" tells you which feature to build.
+mem: Three hooks hold three keys. A robot grabs the first, a ship eats the second, and you pick up the third, which purrs.
+cmp: It is like a kitchen: the chef picks the knives, the kitchen stocks the pantry, and the diner picks from the menu.
+ex: The model decides to call search_flights. That is a tool.
+ex: The app attaches an open file to the chat. That is a resource.
+ex: You type /plan-vacation. That is a prompt.
+org: MCP's creators designed from the app builder's side: they asked who should start each thing, and split the features by the answer.
+dia: vs | Who decides | Example
+> Tools | The model | search_flights
+> Resources | The application | An open file
+> Prompts | The user | /plan-vacation
+t: Tools are model-controlled in MCP.
+t: Resources are application-controlled in MCP.
+t: Prompts are user-controlled in MCP.
+t: Choosing between a tool, a resource and a prompt starts with asking who should start it.
+f: Resources are chosen by the model in MCP. >> The application decides how and when to use them.
+f: Prompts are model-controlled in MCP. >> The user picks them, often as slash commands.
+f: Tools are user-controlled in MCP. >> The model decides to call them, though a person should be able to refuse.
+f: All three MCP features are started by the server. >> The server only offers them. The model, app or user starts each one.
+sc: A builder asks, "Who should start this: the model, the app or the person?" and then picks the feature.
+sc: A team lists three features beside three deciders before writing any code.
+mc: You want a saved request that people start by typing a slash command. What should the server offer? >> A prompt >> A tool ;; A resource ;; A handle >> Prompts are the feature that the user picks on purpose.
+link: tool, resource, prompt
+not: tool, resource, prompt
+src: M-spec, M-servers, R-lat
+pic: key, robot, ship
+
+# tool | Tools | tool, tools
+spot: the lever hall
+def: Named actions a server offers, which the model may choose to run with filled-in values.
+why: They let a model do things in the world, not only talk about them.
+mem: A hall of brass levers, each with a face and a name badge. One shouts its own job description at the captain until he finally pulls it.
+cmp: It is like a row of labelled buttons: each does one job, and the label tells you when to press it.
+ex: get_weather takes a city and returns the forecast.
+ex: create_event adds a meeting to your calendar.
+ex: run_query reads rows from a database.
+org: They have been in MCP since the first release and remain the part most builders touch first.
+dia: seq | Model, App, Server
+> App>Server | tools/list | The app asks which actions exist.
+> Server>App | get_weather, … | The server returns names, descriptions and input rules.
+> App>Model | here are your options | The app shows them to the model.
+> Model>App | get_weather(Lima) | The model picks one and fills in the values.
+> App>Server | tools/call | The app sends the call, after asking you if needed.
+> Server>App | 19°C, cloudy | The server runs it and returns the result.
+t: MCP tools are listed with tools/list and run with tools/call.
+t: An MCP tool's name should be 1 to 128 characters long and is case-sensitive.
+t: MCP says there should be a person who can refuse a tool call.
+t: The tool's description helps the model decide when to use it.
+t: MCP servers must check the inputs of every tool call.
+f: MCP tools are chosen by the user from a menu. >> The model chooses them. Prompts are what users pick.
+f: MCP tools can only read data. >> They can also change things, such as sending messages or editing files.
+f: MCP tools are run with tools/run. >> The method is tools/call.
+f: A tool's description is only for programmers. >> The model reads it to decide whether and how to use the tool.
+sc: The model decides by itself that it needs today's exchange rate, and runs a named action to fetch it.
+sc: A server lists "send_email", and the model fills in the address and text.
+link: control, toolschema, toolresult, annotations, poison
+not: control, toolcall
+src: M-tools, M-servers
+pic: gear, octopus, captain
+
+# toolschema | Input and output schemas | inputSchema, outputSchema, JSON Schema, schema
+spot: the mould shelf
+def: Machine-readable descriptions of exactly which values a tool takes and what shape of answer it gives.
+why: The model must know which values to fill in, and both sides must be able to spot bad ones before harm is done.
+mem: A shelf of jelly moulds. Push in a square fish where a round one belongs and the shelf slaps you with a rubber glove.
+cmp: It is like a form with labelled boxes: name here, date there, and "required" stars.
+ex: "city" is text and is required; "units" must be "metric" or "imperial".
+ex: An output shape promises a list of flights, each with a number and a price.
+ex: A call without the required "city" is sent back with a helpful error.
+org: MCP uses JSON Schema, an existing standard. Since November 2025 its 2020-12 edition is the default. Output shapes arrived in June 2025.
+dia: parts | A tool's definition
+> name | get_weather: the exact name used in calls.
+> description | When and why to use it.
+> inputSchema | Which values go in, and which are required.
+> outputSchema | Optional: the shape of the answer.
+> annotations | Optional: hints about its behaviour.
+t: Every MCP tool must have an inputSchema.
+t: An MCP tool's outputSchema is optional.
+t: If a tool has an outputSchema, its structured results must match it.
+t: MCP uses JSON Schema, with edition 2020-12 as the default.
+t: A schema can mark some inputs as required and limit others to fixed choices.
+f: The outputSchema is required for every tool. >> Only the inputSchema is required.
+f: MCP invented its own schema language. >> It uses JSON Schema, an existing standard.
+f: Schemas let the server skip checking inputs. >> Servers must still check every input.
+f: The inputSchema says what the tool will return. >> It covers what goes in. The outputSchema covers what comes out.
+sc: A definition says "date" must be a date and is required, so a model knows exactly what to fill in.
+sc: A tool promises that its answer will always be a list of items with "id" and "price".
+link: tool, toolresult, codemode
+not: tool
+src: M-tools, M-chg
+pic: chest, fish, glove
+
+# toolresult | Tool results | tool result, structuredContent
+spot: the delivery chute
+def: What a tool sends back: content blocks for reading, and optionally a structured value for programs.
+why: A model likes readable text, while software likes neat data. One reply can serve both.
+mem: A chute spits out a poem, a painting, a song and a perfectly labelled box of numbers, all about the same fish.
+cmp: It is like a parcel holding both a friendly note and an itemised receipt.
+ex: Text: "68°F, partly cloudy", for the model to read.
+ex: A picture of a chart, sent as an image block.
+ex: Structured: {"tempF": 68}, plus the same data as text for older apps.
+org: The first release had text and images. Audio came in March 2025, and structured output and resource links in June 2025.
+dia: grid | What can come back
+> Text | Words for the model to read.
+> Image or audio | Pictures and sound, with their media type.
+> Resource link | A pointer to data that can be read later.
+> Embedded resource | The data itself, included in the reply.
+> Structured value | Neat data that matches the output schema.
+> isError | A flag that says the job did not succeed.
+t: A tool result can mix text, images, audio, links and embedded resources.
+t: The structuredContent field holds data that programs can read directly.
+t: A tool that returns structured content should also include it as text for older apps.
+t: A resource link in a tool result is a pointer, not the data itself.
+t: Clients should treat tool results with care, because they may contain hostile text.
+f: A tool result can only be text. >> It can also hold images, audio, links and structured data.
+f: The structuredContent field makes the text content unnecessary. >> Text should be included too, so that older apps still work.
+f: Tool results are always safe to trust. >> They may carry text planted by an attacker.
+f: A resource link contains the full file. >> It only points to the file. An embedded resource contains it.
+sc: One reply carries a friendly sentence, a chart image and neat machine-readable numbers.
+sc: A search action returns pointers to three documents instead of pasting them all in.
+link: tool, toolschema, errors, injection
+not: errors
+src: M-tools, M-chg
+pic: chest, fish, trumpet
+
+# annotations | Tool annotations | annotation, hints
+spot: the warning labels
+def: Optional notes that describe a tool's behaviour, such as whether it only reads or might destroy something.
+why: An app needs some clue about risk so it can decide when to stop and ask you first.
+mem: A crate of dynamite wears a sticker that says "Just kittens, honest." Nobody checks, except one very suspicious parrot.
+cmp: They are like labels on a stranger's bottles: useful, but only if you trust the person who wrote them.
+ex: A search tool from a trusted server is marked read-only, so the app runs it without asking.
+ex: delete_file is marked destructive, so the app shows a warning first.
+ex: A tool marked as safe to repeat can be tried again after a network failure.
+org: They came with the March 2025 revision. During review, co-creator Justin Spahr-Summers asked how useful a hint is if it cannot be trusted.
+dia: vs | Meaning | If not stated
+> readOnlyHint | It changes nothing | Assume false
+> destructiveHint | It may destroy things | Assume true
+> idempotentHint | Repeating it is harmless | Assume false
+> openWorldHint | It reaches outside systems | Assume true
+t: Tool annotations are hints, not guarantees.
+t: Clients must treat annotations as untrusted unless they come from a trusted server.
+t: A tool with no annotations is assumed to be possibly destructive.
+t: The readOnlyHint defaults to false.
+t: The openWorldHint defaults to true, so outside contact is assumed.
+f: Tool annotations stop a tool from doing harm. >> They only describe. Real limits need sandboxing or network controls.
+f: A tool with no annotations is assumed to be harmless. >> The defaults assume the worst: it changes things and may destroy.
+f: A server cannot lie in its annotations. >> It can. That is why hints from unknown servers are not trusted.
+f: Annotations make a model resist hidden instructions. >> They are only labels. They do not change how the model reads text.
+sc: A server claims its action is "read-only". The app ignores the claim because it does not know the server.
+sc: An app shows an extra warning because an action carries a flag saying it may destroy data.
+mc: A tool arrives with no annotations. What should a careful app assume? >> That it may change and destroy things >> That it is read-only ;; That it cannot reach the internet ;; That it can safely be repeated >> The defaults are cautious: not read-only, destructive, not repeatable, open-world.
+link: tool, poison, consent, trifecta
+src: M-tools, B-ann
+pic: crate, parrot, candle
+
+# resource | Resources | resource, resources
+spot: the reading room
+def: Pieces of data a server offers for reading, each with its own address, which the app chooses how to use.
+why: Much of what a model needs is not an action but plain information, and the app often knows best which part is relevant.
+mem: A library where each book has a street address and a letterbox. The ship itself strolls in, licks a finger and picks what to read.
+cmp: They are like books on a shelf with call numbers: nothing happens until someone takes one down.
+ex: file:///notes/todo.md is a note on your machine.
+ex: calendar://events/2027-06 is your June calendar.
+ex: A database server offers its table layout as something to read.
+org: They have been in MCP since the first release. The idea of using web-style addresses let servers invent their own schemes.
+dia: seq | App, Server
+> App>Server | resources/list | The app asks what can be read.
+> Server>App | file:///todo.md, … | The server returns addresses and descriptions.
+> App>App | choose | The app, or its user, picks what is relevant.
+> App>Server | resources/read | It asks for one by address.
+> Server>App | the contents | The server sends text or binary data.
+t: Each MCP resource is identified by a URI, which is a web-style address.
+t: An MCP resource can hold text or binary data.
+t: MCP resources are read with resources/read.
+t: The application decides how MCP resources are used.
+t: Asking for a missing MCP resource gives error -32602 in the 2026-07-28 revision.
+f: MCP resources are actions the model runs. >> They are data to be read. Actions are tools.
+f: MCP resources must be files on a disk. >> They can be anything with an address, such as a calendar or a table layout.
+f: Reading a missing resource should return empty content. >> It should return an error, not an empty answer.
+f: MCP resources can only hold text. >> They can hold binary data too, such as images.
+sc: An app attaches a file by its address so the model can see it. No action is run.
+sc: A database program offers its table layout as something to read, with its own address.
+link: control, template, subs, skills
+not: control, template
+src: M-res, M-servers
+pic: scroll, ship, lantern
+
+# template | Resource templates | resource template, URI template
+spot: the fill-in address book
+def: An address pattern with blanks, so one entry can stand for a whole family of data.
+why: A server cannot list every city and every date. A pattern covers them all in one line.
+mem: A street sign reads "House of ___". Shout any name at it and a matching house pops out of the ground, slightly annoyed.
+cmp: It is like a postal form: "Flat __, __ Street". Fill in the blanks to reach a real door.
+ex: weather://forecast/{city}/{date} covers every city and day.
+ex: travel://activities/{city}/{category} becomes travel://activities/Barcelona/museums.
+ex: As you type "Bar", the app offers "Barcelona" for the blank.
+org: The pattern style is not MCP's own. It follows RFC 6570, an existing internet standard.
+dia: flow | From pattern to data
+> The server lists a pattern | weather://forecast/{city}/{date}
+> The app fills the blanks | The city is Lima and the date is 1 June.
+> A real address appears | weather://forecast/Lima/2027-06-01
+> The app reads it | resources/read returns that one forecast.
+t: Resource templates are listed with resources/templates/list.
+t: A resource template follows the RFC 6570 pattern style, with names in curly brackets.
+t: Filling in a resource template gives a normal resource address.
+t: The completion feature can suggest values for the blanks in a resource template.
+f: A resource template is a document layout for the model to copy. >> It is an address pattern with blanks to fill.
+f: A resource template must list every possible value. >> The whole point is to avoid listing them all.
+f: Resource templates appear in tools/list. >> They have their own method: resources/templates/list.
+f: MCP invented the curly-bracket address pattern. >> It uses RFC 6570, an existing standard.
+sc: One listed entry, "docs://{product}/{version}", covers thousands of real addresses.
+sc: An app fills in two blanks and then reads a forecast for exactly that city and day.
+link: resource, completion
+not: resource
+src: M-res, M-servers
+pic: map, house, trumpet
+
+# prompt | Prompts | prompt, prompts
+spot: the recipe wall
+def: Ready-made message templates a server offers, which the user picks on purpose.
+why: The people who run a service often know the best way to ask. A template shares that know-how.
+mem: A wall of recipe cards. Touch one and a tiny chef jumps out, asks for two ingredients, and delivers a flawless speech.
+cmp: It is like a letter template: choose it, fill in the name, and send.
+ex: /code-review asks for some code and sets up a careful review.
+ex: /plan-vacation asks for a place, dates and budget.
+ex: A database server offers a template with sample questions that teach the model its tables.
+org: They have been part of MCP since the first release. The specification suggests slash commands but does not force any one look.
+dia: seq | You, App, Server
+> App>Server | prompts/list | The app asks which templates exist.
+> App>You | /code-review | It shows them, often as slash commands.
+> You>App | pick one, add code | You choose and fill in the values.
+> App>Server | prompts/get | The app asks for the finished messages.
+> Server>App | messages | The server returns text ready for the model.
+t: MCP prompts are listed with prompts/list and fetched with prompts/get.
+t: MCP prompts are often shown to users as slash commands.
+t: MCP prompts can take arguments that fill in the template.
+t: An MCP prompt returns one or more messages for the model.
+t: Messages in an MCP prompt have the role user or assistant.
+f: MCP prompts are secret instructions the server injects into every chat. >> They are used only when the user picks one.
+f: MCP prompts are chosen by the model. >> The user chooses them.
+f: MCP prompts run code on the server to change data. >> They return messages. Changing data is a tool's job.
+f: MCP prompts must look like slash commands. >> That is common, but the look is up to the app.
+sc: You type "/summarise-week", fill in a date, and a well-crafted request is ready to send.
+sc: A service's experts share their best way of asking as a template that people can pick.
+link: control, completion, skills
+not: control
+src: M-prom, M-servers
+pic: scroll, chef, trumpet
+
+# completion | Argument completion | completion, autocomplete
+spot: the finishing parrot
+def: A way for a server to suggest values while someone fills in a prompt argument or an address blank.
+why: People should not have to remember exact names, such as a project code or a city's spelling.
+mem: You say "Bar…" and a parrot on your shoulder screams "BARCELONA! BARBADOS! BARNACLES!" directly into your ear.
+cmp: It is like the suggestions that drop down as you type in a search box.
+ex: Typing "py" for a language suggests "python" and "pytorch".
+ex: After you choose "Spain", suggestions for the city are all Spanish.
+ex: Typing a few letters of a file name offers matching files.
+org: It got its own declared capability in March 2025. In June 2025 it gained the power to use values already filled in.
+dia: seq | You, App, Server
+> You>App | "Bar" | You start typing a value.
+> App>App | wait a moment | The app pauses so it does not ask at every key press.
+> App>Server | completion/complete | It sends the letters typed so far.
+> Server>App | Barcelona, Bari | The server returns up to 100 matches.
+> App>You | drop-down list | You pick one.
+t: Argument completion uses the method completion/complete.
+t: A completion reply can hold at most 100 values.
+t: Completion works for prompt arguments and resource template blanks.
+t: Completion can use values already chosen to narrow its suggestions.
+t: Apps should limit how often they send completion requests while the user types.
+f: Completion means the model finishes your sentence. >> Here it means the server suggests values for a field.
+f: Completion works for tool arguments. >> It covers prompt arguments and resource template blanks.
+f: A completion reply may list any number of values. >> The limit is 100.
+f: Completion requests must be sent at every key press. >> Apps should pause and combine key presses to avoid a flood.
+sc: You type "Mad" into a city field and the server offers Madrid and Madison.
+sc: After you choose a country, the city suggestions shrink to that country only.
+link: prompt, template
+src: M-comp, M-chg
+pic: parrot, card, bell
+
+# pagination | Pagination | cursor, pages
+spot: the endless ledger
+def: Sending a long list in pieces, with a marker that fetches the next piece.
+why: A server may have thousands of entries. Sending them all at once is slow and wasteful.
+mem: A ledger so long it rolls out of the door and into the sea. A crab stands on the last line read, holding a sign: "Start from my bottom."
+cmp: It is like a bookmark handed to you by the librarian: do not read the bookmark, just hand it back.
+ex: resources/list returns 50 entries and a nextCursor.
+ex: The app sends that cursor back and gets the next 50.
+ex: A reply with no nextCursor means that was the last page.
+org: MCP chose cursors rather than page numbers, so a server is free to track position however it likes.
+dia: seq | Client, Server
+> Client>Server | resources/list | The client asks for the list.
+> Server>Client | 50 items + nextCursor | The server sends the first piece and a marker.
+> Client>Server | list, cursor = marker | The client hands the marker back unchanged.
+> Server>Client | 20 items, no cursor | No marker means the end.
+t: In MCP, a missing nextCursor means there are no more results.
+t: MCP cursors are opaque, so clients must not read meaning into them.
+t: In MCP, the server decides the page size.
+t: MCP's four list operations all support pagination.
+t: In MCP, an empty text value is still a valid cursor, so clients should check only whether it is missing.
+f: MCP clients ask for a page by its number. >> They pass back a cursor given by the server.
+f: MCP clients may edit a cursor to jump ahead. >> Cursors are opaque and must be returned unchanged.
+f: In MCP an empty text cursor means the end of the list. >> Only a missing cursor means the end. A2A is the one that uses an empty value for that.
+f: The MCP client sets the page size. >> The server chooses it.
+sc: A list of 900 entries arrives in chunks. Each chunk brings a marker to hand back for more.
+sc: A program keeps asking until a reply arrives with no marker in it.
+link: resource, caching, listtasks
+not: listtasks
+src: M-page
+pic: scroll, crab, card
+
+# caching | Freshness hints | ttlMs, cacheScope, caching
+spot: the fish counter
+def: Two labels on a server's reply that say how long it may be reused, and whether it may be shared between users.
+why: Asking for the same list again and again wastes time. A freshness label lets the app reuse it safely.
+mem: Each fish wears a ticking stopwatch and a badge: "Everyone's fish" or "Only Bob's fish". Someone eats Bob's fish. Bob notices.
+cmp: It is like the use-by date and the name label on food in a shared fridge.
+ex: ttlMs 300000 means the tool list can be reused for five minutes.
+ex: cacheScope "private" keeps one user's files out of a shared store.
+ex: A "list changed" notice arrives, so the app throws its copy away early.
+org: They were added in the 2026-07-28 revision, along with a fixed order for lists, which helps model providers reuse their own stored work.
+dia: gate
+> Has a change notice arrived? | Throw the copy away and ask again.
+> Has the time run out? | Ask again.
+> Is it private and for another user? | Do not share it.
+> else | Reuse the stored copy.
+t: The ttlMs field gives a freshness time in milliseconds.
+t: The cacheScope field is either public or private.
+t: A change notice makes a stored list stale, even before its ttlMs runs out.
+t: Freshness hints appear on lists, resources/read and server/discover replies.
+t: The ttlMs value is a hint about reuse, not a timetable for asking again.
+f: The ttlMs field is measured in seconds. >> The "Ms" stands for milliseconds.
+f: cacheScope private means the data is encrypted. >> It means the reply must not be shared between users.
+f: ttlMs tells the app to ask again at that exact interval. >> It says how long a copy stays fresh. It is not a polling timer.
+f: A stored list may be used until its time runs out, whatever happens. >> A change notice makes it stale at once.
+sc: An app reuses a tool list for five minutes because the reply said it would stay good that long.
+sc: A shared gateway refuses to give one user's stored file list to another, because of a label on it.
+mc: A tool list has ttlMs 600000. After 2 minutes a "tools list changed" notice arrives. What now? >> Treat the copy as stale and fetch it again when needed >> Keep using it for 8 more minutes ;; Double the remaining time ;; Report an error to the server >> A change notice beats the remaining time.
+link: discover, subs, pagination
+src: M-cache, B-ga
+pic: fish, clock, card

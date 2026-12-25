@@ -1,0 +1,349 @@
+@ grand | 3 | The Grand Harbour | How does it all fit together, and who looks after it? | both | harbour
+story: You climb the hill at sunset. Below, cranes lift straight up and down while ships signal side to side. Now you can see the whole machine, who built it, and who keeps the lights on.
+sum: MCP goes down to tools, A2A goes across to peers, and real systems use both. Both began inside one company and now live under the same neutral foundation. Knowing their history, rules for change and open disagreements makes you a true harbour master.
+
+# vsmcp | MCP and A2A side by side | MCP versus A2A, MCP vs A2A
+spot: the hilltop bench
+def: The comparison of the two standards: one deepens a single agent by giving it tools, the other links separate agents as peers.
+why: They are often mistaken for rivals. Seeing the different directions tells you which one a problem needs.
+mem: From the bench you see blue cranes going up and down and red ships going side to side. Together they knit a giant sock.
+cmp: A worker's toolbox versus a worker's phone.
+ex: Query a database: MCP. Ask the finance department's agent to explain a number: A2A.
+ex: Read a file: MCP. Negotiate a delivery date with a supplier's agent: A2A.
+ex: A single agent uses MCP inside and A2A outside at the same moment.
+org: Google's launch post already called A2A a complement to Anthropic's MCP. The A2A docs use the words "vertical" and "horizontal".
+dia: vs | MCP | A2A
+> Connects | Agent to tools and data | Agent to agent
+> Direction | Vertical | Horizontal
+> Other side is | Clear and predictable | Opaque and independent
+> Main unit | A tool call | A task
+> Versions | Dates | Numbers such as 1.0
+> Started by | Anthropic, Nov 2024 | Google, Apr 2025
+t: MCP gives one agent more abilities, while A2A connects separate agents.
+t: MCP is often pictured as vertical and A2A as horizontal.
+t: MCP and A2A are described by both projects as complementary.
+t: In a common design, agents use MCP inside and A2A between each other.
+f: You must choose either MCP or A2A for a whole system. >> Many systems use both.
+f: A2A is the newer version of MCP. >> They are different standards for different layers.
+f: MCP is for large companies and A2A is for hobby projects. >> The difference is what they connect, not who uses them.
+f: A2A is vertical and MCP is horizontal. >> It is the other way round.
+sc: A slide shows a blue arrow pointing down to tools and a red arrow pointing across to a peer.
+sc: A manager asks whether to pick one standard or the other, and is told that most systems use both.
+mc: Your agent must read a stock table and also bargain with a supplier's agent. What fits best? >> MCP for the table, A2A for the supplier >> A2A for both ;; MCP for the supplier, A2A for the table ;; MCP for both >> A table is a tool or data source. A supplier's agent is an independent peer.
+link: mcpline, a2aline, notools, repairshop, choosing
+not: mcpline, a2aline, choosing, notools
+src: A-mcp, G-a2a, A-one
+pic: crane, ship, captain
+
+# repairshop | The repair shop example | auto repair shop
+spot: the workshop below the hill
+def: A worked story in the A2A docs where mechanics who are agents talk to each other and to customers, and use tools for the hands-on work.
+why: One concrete story makes the two directions stick better than any chart.
+mem: A robot mechanic lies under a car, chatting on the phone with its left hand (A2A) and scanning the engine with its right (MCP). Its third hand holds a sandwich.
+cmp: It is a real garage: people talk, and tools do.
+ex: "My car rattles." "Can you send a video?" is agents talking.
+ex: scan_vehicle_for_error_codes finds P0300. That is a tool.
+ex: Asking a parts supplier's agent about stock is agents talking again.
+org: It comes from the page "A2A and MCP" in the A2A documentation.
+dia: seq | Customer, Manager agent, Mechanic agent, Tools
+> Customer>Manager agent | it rattles | A2A: a customer's request.
+> Manager agent>Customer | send a video? | A2A: a question back.
+> Manager agent>Mechanic agent | please diagnose | A2A: the job is handed over.
+> Mechanic agent>Tools | scan for codes | MCP: a scanner is used.
+> Tools>Mechanic agent | P0300 | MCP: a clear result.
+> Mechanic agent>Tools | raise lift 2 m | MCP: a machine is moved.
+> Mechanic agent>Manager agent | repaired | A2A: the job is finished.
+t: In the repair shop example, the customer and the shop manager agent talk over A2A.
+t: In the repair shop example, the mechanic agent uses a scanner through MCP.
+t: In the repair shop example, raising the lift is an MCP tool call.
+t: In the repair shop example, asking a parts supplier's agent is A2A.
+f: In the repair shop example, the scanner is an A2A agent. >> It is a tool with clear input and output, so MCP fits.
+f: In the repair shop example, "Can you send a video?" is an MCP call. >> It is conversation between agents, so it is A2A.
+f: The repair shop example shows that A2A alone is enough. >> It shows both working together.
+f: In the repair shop example, the mechanic agent exposes its tools to the customer. >> The tools stay hidden inside the shop.
+sc: A mechanic program phones a parts supplier's program, then reads an engine scanner.
+sc: A teacher uses a rattling car to show which lines are talk and which are tool use.
+link: vsmcp, choosing, tool
+not: vsmcp, choosing
+src: A-mcp
+pic: robot, gear, tube
+
+# choosing | Choosing the right one | choosing, how to choose
+spot: the two-lever signal box
+def: A short set of questions that tells you whether a job calls for a tool connection, an agent connection, or both.
+why: In real projects the hardest step is often picking. A few clear questions prevent costly wrong turns.
+mem: A signal box with two levers. A stern owl asks four questions and slaps your hand each time you reach for both at once.
+cmp: It is like deciding between a screwdriver and a phone call to an electrician.
+ex: Fixed inputs and one result: a tool.
+ex: Needs talk, judgement or days of work by another team: an agent.
+ex: A simple internal helper wrapped as an agent only adds paperwork.
+org: This is this app's own summary, built from the comparisons in both projects' documents. It is not an official flow chart.
+dia: gate
+> Is the other side a function, file or database? | Use MCP.
+> Is it owned by another team and able to reason? | Use A2A.
+> Must it talk back or take days? | Use A2A.
+> else | Start simple: an MCP tool.
+t: A job with fixed inputs and one clear result suits an MCP tool.
+t: Work that needs negotiation with another company's agent suits A2A.
+t: Long, multi-turn work by an independent agent suits A2A.
+t: One product can offer an MCP server and an A2A agent side by side.
+f: Every service should be wrapped as an agent. >> Simple services are better offered as tools.
+f: Long-running work always needs A2A. >> MCP has a Tasks extension for slow tools. The key question is whether the other side is an independent agent.
+f: Using both protocols in one system is a mistake. >> It is a common and sensible design.
+f: The choice depends on which language the code is written in. >> Both have SDKs in several languages.
+sc: Before building, a team asks: "Is the other side a function, or somebody who thinks?"
+sc: A plan to wrap a unit converter as a full agent is rejected as needless paperwork.
+link: vsmcp, repairshop, taskext
+not: vsmcp, repairshop
+src: A-mcp, M-tasks, A-what
+pic: gear, tube, scale
+
+# mcphistory | The story of MCP | MCP history, history of MCP
+spot: the blue milestone path
+def: How the tool-connection standard went from one engineer's annoyance to a widely used public project in two years.
+why: Knowing what changed and when helps you judge old articles and old servers.
+mem: Blue stones up the hill. On the first a man copies and pastes until his fingers smoke. On the last, five billion parcels fall on him.
+cmp: It is like a village path that became a motorway.
+ex: An article that says "MCP needs initialize" was written before July 2026.
+ex: A tutorial that uses HTTP+SSE is from before March 2025.
+ex: Downloads grew from about 97 million a month in December 2025 to over 700 million a month in November 2026.
+org: David Soria Parra pitched the idea to Justin Spahr-Summers in the summer of 2024.
+dia: line
+> Summer 2024 | The idea is pitched and building begins.
+> 25 Nov 2024 | Released as open source, version 2024-11-05.
+> Mar 2025 | Sign-in, Streamable HTTP and tool annotations.
+> Jun 2025 | Elicitation and structured output. Batching is removed.
+> Nov 2025 | URL mode, web-address app ids and experimental tasks.
+> 9 Dec 2025 | Given to the Agentic AI Foundation.
+> 28 Jul 2026 | Stateless core: the biggest change so far.
+t: MCP's first public version is dated 2024-11-05.
+t: Streamable HTTP and OAuth-based sign-in came to MCP in March 2025.
+t: Elicitation came to MCP in June 2025.
+t: MCP joined the Agentic AI Foundation in December 2025.
+t: MCP became stateless with the 2026-07-28 revision.
+f: MCP began as a Google project. >> It began at Anthropic.
+f: MCP has had one version since launch. >> It has had five dated revisions.
+f: MCP's stateless core was there from the start. >> It came in July 2026. Before that, sessions were used.
+f: MCP was first designed by the Linux Foundation. >> Anthropic made it and later donated it.
+sc: You find an old tutorial and use a list of dated changes to judge how out of date it is.
+sc: A speaker tells how copying text between two apps led to a public standard for reaching tools.
+link: a2ahistory, aaif, eras, mcpline
+not: a2ahistory
+src: B-two, M-chg, R-lat, B-aaif
+pic: map, clock, crane
+
+# a2ahistory | The story of A2A | A2A history, history of A2A
+spot: the red milestone path
+def: How the agent-to-agent standard grew from a company announcement into a stable, shared standard.
+why: It explains the breaking changes in 1.0 and why several older ideas were folded in.
+mem: Red stones up the other side. On one, two rival signal books shake hands and become a single fatter book. On the last, a ship is christened with soup.
+cmp: It is like railways agreeing on one width of track.
+ex: Code using "kind": "text" was written for 0.3 or earlier.
+ex: IBM's own agent standard, ACP, joined in instead of competing.
+ex: Over 150 organisations backed it by 2026.
+org: Google announced it on 9 April 2025, with more than 50 technology partners.
+dia: line
+> 9 Apr 2025 | Google announces A2A.
+> 23 Jun 2025 | It becomes a Linux Foundation project.
+> Aug 2025 | IBM's ACP merges into A2A.
+> 12 Mar 2026 | Version 1.0, the first stable release.
+> Aug 2026 | It joins the Agentic AI Foundation.
+> 1 Oct 2026 | The official command-line tool is introduced.
+t: A2A became a Linux Foundation project on 23 June 2025.
+t: IBM's Agent Communication Protocol merged into A2A in August 2025.
+t: A2A version 1.0 was its first stable release.
+t: A2A joined the Agentic AI Foundation in August 2026.
+f: A2A started at the Linux Foundation. >> Google started it and donated it two months later.
+f: ACP replaced A2A. >> ACP merged into A2A.
+f: A2A 1.0 changed nothing that would break older code. >> It had breaking changes, such as new names and a merged part type.
+f: A2A is older than MCP. >> MCP came in November 2024, and A2A in April 2025.
+sc: A speaker shows how a rival standard from IBM was folded in and how 1.0 arrived in March 2026.
+sc: You see "kind" fields in some agent-to-agent code and work out that it is from before the stable release.
+link: mcphistory, aaif, a2aline, neighbours
+not: mcphistory
+src: G-a2a, L-a2a, L-acp, A-new, A-aaif
+pic: map, clock, ship
+
+# aaif | The Agentic AI Foundation | AAIF, Agentic AI Foundation
+spot: the neutral lighthouse
+def: The neutral home for open agent projects, run under the Linux Foundation, where no single company owns the standards.
+why: Rivals will only build on a standard if a competitor cannot change it on a whim.
+mem: A lighthouse painted in every flag at once. Rival captains take turns to polish the lamp and glare at each other politely.
+cmp: It is like a public harbour authority rather than a port owned by one shipping line.
+ex: Anthropic gave it MCP, Block gave it goose, and OpenAI gave it AGENTS.md.
+ex: A2A joined in August 2026, so both standards now share a home.
+ex: By October 2026 it hosted ten projects.
+org: It was formed on 9 December 2025, co-founded by Anthropic, Block and OpenAI, with support from Google, Microsoft, AWS, Cloudflare and Bloomberg.
+dia: hub | AAIF
+> MCP | Agent to tools. A founding project.
+> A2A | Agent to agent. Joined in August 2026.
+> goose | An open agent from Block. A founding project.
+> AGENTS.md | Notes for coding agents, from OpenAI. A founding project.
+> agentgateway | A gateway for agent traffic.
+> Agent Skills | Shared know-how. Joined in October 2026.
+t: The Agentic AI Foundation is part of the Linux Foundation.
+t: The Agentic AI Foundation's three founding projects were MCP, goose and AGENTS.md.
+t: The Agentic AI Foundation now hosts both MCP and A2A.
+t: Projects in the Agentic AI Foundation keep control of their own technical direction.
+f: The Agentic AI Foundation decides what goes into MCP's rules. >> Each project's maintainers decide that.
+f: The Agentic AI Foundation is owned by Anthropic. >> It is a neutral body under the Linux Foundation.
+f: A2A was a founding project of the Agentic AI Foundation. >> It joined later, in August 2026.
+f: Joining the Agentic AI Foundation merged MCP and A2A into one protocol. >> They remain two separate standards under one roof.
+sc: Rival companies agree to build on a standard because a neutral body, not a competitor, looks after it.
+sc: Three founding gifts, from Anthropic, Block and OpenAI, open a new home for agent projects.
+link: mcphistory, a2ahistory, mcpgov, a2agov
+not: mcpgov, a2agov
+src: B-aaif, A-aaif, L-aaif
+pic: lighthouse, flag, captain
+
+# mcpgov | How MCP is run | MCP governance, SEP, Specification Enhancement Proposal
+spot: the blue council table
+def: The people and process behind changes to the tool-connection standard: named maintainers and public written proposals.
+why: A standard used by millions must change in the open, with reasons recorded, not by surprise.
+mem: A round blue table. To speak you must first slide a numbered letter, a working model and a brave friend across it.
+cmp: It is like a town council where any resident may submit a motion if a councillor backs it.
+ex: SEP-2575 proposed removing the opening handshake.
+ex: A working group builds a prototype before a vote.
+ex: A lead maintainer can veto, and is expected to explain why in public.
+org: Formal rules began in July 2025. Seats belong to people, not companies.
+dia: flow | From idea to rule
+> Talk in a working group | Share the problem first.
+> Write a SEP | A Specification Enhancement Proposal.
+> Find a sponsor | A maintainer agrees to guide it.
+> Build a prototype | Working code is needed.
+> Core maintainers decide | They meet every two weeks.
+> It enters a release | Usually in March or September.
+t: Changes to MCP are proposed in documents called SEPs.
+t: Seats among MCP's maintainers belong to individuals, not companies.
+t: An MCP proposal needs a working prototype before it is accepted.
+t: MCP's lead maintainers have the final say.
+t: MCP plans regular releases for the last Tuesday of March and September.
+f: MCP companies buy seats among the maintainers. >> Seats are personal and earned by contribution.
+f: Only Anthropic staff may propose changes to MCP. >> Anyone may, with a sponsor.
+f: A SEP is a kind of server. >> It is a written proposal for change.
+f: MCP proposals are accepted on theory alone. >> A working prototype is needed.
+sc: Someone writes a numbered proposal, finds a sponsor and builds a prototype to change how tools work.
+sc: A council's seats belong to people and stay with them when they change jobs.
+link: aaif, a2agov, depr
+not: aaif, a2agov
+src: M-gov, B-cyc, M-dp
+pic: letter, stamp, captain
+
+# depr | How MCP features retire | deprecation, feature lifecycle, deprecated
+spot: the retirement jetty
+def: The promise that a feature first gets a warning and at least a year of notice before it may be removed.
+why: People build businesses on these rules. Sudden removals would break them and destroy trust.
+mem: An old crane gets a gold watch, a cake and a calendar with twelve pages. On the last page it waves and rolls gently into the sea.
+cmp: It is like a bus stop with a notice: "This stop closes in twelve months. Use the one on Hill Street."
+ex: Sampling was marked in July 2026 and stays usable for now.
+ex: Its documented replacement is to call model providers directly.
+ex: A dangerous flaw can shorten the notice, but never below 90 days.
+org: The policy is SEP-2596. The features retired in July 2026 were the first to follow it.
+dia: flow | Three states
+> Active | In use and recommended.
+> Deprecated | It still works. Do not start using it. A way to move is documented.
+> Removed | Gone from the next version, but still in the old documents.
+t: A deprecated MCP feature still works during its notice period.
+t: The normal notice period for removing an MCP feature is at least twelve months.
+t: New projects should not adopt deprecated MCP features.
+t: A serious security risk can shorten MCP's notice period to no less than ninety days.
+f: "Deprecated" means that an MCP feature has been removed. >> It still works. Removal may come later.
+f: MCP features must be removed as soon as the notice ends. >> They may be removed then, but can stay longer.
+f: MCP can remove a feature without saying what to use instead. >> A way to move, or a clear statement that none is needed, is required.
+f: The deprecation policy applies only to SDKs. >> It covers features of the specification.
+sc: A feature still works, but the docs say "do not start using this" and give a date a year away.
+sc: Teams get at least twelve months to move before an old part of the rules can disappear.
+link: sampling, rootslog, mcpgov, eras
+not: sampling, rootslog
+src: M-life, M-dep
+pic: clock, crane, anchor
+
+# a2agov | How A2A is run | A2A governance, Technical Steering Committee, TSC
+spot: the red council table
+def: The steering committee behind the agent-to-agent standard, where named companies each hold one vote.
+why: Shared control between rivals reassures everyone that no single company can steer it alone.
+mem: A red table with nine chairs, each with a company logo and one very large button. They only count if at least half the chairs are warm.
+cmp: It is like a board where each founding country has one seat.
+ex: A vote needs at least half of the members present, then a majority.
+ex: An experimental add-on becomes official only after a committee vote.
+ex: Anyone can suggest changes through the public code site.
+org: The version 1.0 post named eight companies: AWS, Cisco, Google, IBM Research, Microsoft, Salesforce, SAP and ServiceNow. The governance file now lists nine, with Bloomberg added.
+dia: vs | MCP | A2A
+> Seats belong to | People | Companies
+> Final say | Lead maintainers | A committee vote
+> Proposals | SEPs | Public issues and votes
+> Shared home | AAIF | AAIF
+t: A2A is steered by a Technical Steering Committee.
+t: Each company on A2A's steering committee has one vote.
+t: A2A's steering committee needs at least half its members present to decide.
+t: The steering committee votes on whether an A2A extension becomes official.
+f: Google alone decides changes to A2A. >> A committee of several companies does.
+f: A2A and MCP share one steering committee. >> Each has its own way of being run.
+f: Seats on A2A's committee are held by individuals, whoever employs them. >> They belong to companies. MCP is the one with personal seats.
+f: A2A's committee must agree unanimously. >> It aims for consensus, and a majority decides if a vote is needed.
+sc: Nine companies each hold one vote on the future of a standard for agents.
+sc: An experimental add-on becomes official only after a vote by a committee of companies.
+link: aaif, mcpgov, a2aext
+not: aaif, mcpgov
+src: A-gov, A-one
+pic: flag, captain, coin
+
+# neighbours | The wider neighbourhood | AP2, AGENTS.md, goose
+spot: the other boats
+def: Related open projects that sit beside the two protocols: payments between agents, notes for coding agents, shared agent software and more.
+why: You will meet these names in the same talks and articles. Knowing what each one is for stops them from blurring together.
+mem: Small boats bob around: one full of coins, one full of sticky notes, one steered by an actual goose. The goose is the best driver.
+cmp: It is like knowing the neighbours by what they do: the baker, the plumber, the postie.
+ex: AP2 lets an agent show proof that a purchase was approved.
+ex: AGENTS.md is a file that tells coding agents how a project works.
+ex: goose is an open agent that uses MCP to reach tools.
+org: ACP from IBM Research began in March 2025 and merged into A2A that August. AP2 came from Google's payments work in September 2025.
+dia: vs | What it is | Relation
+> AP2 | Payment approvals for agents | Can travel over A2A
+> AGENTS.md | Notes for coding agents | A plain file, no protocol
+> goose | An open agent program | Uses MCP
+> ACP | IBM's agent standard | Merged into A2A
+> LSP | Editor and language standard | Inspired MCP
+t: AP2 is about proving that an agent's payment was approved.
+t: AGENTS.md is a file with instructions for coding agents.
+t: goose is an open agent project that came from Block.
+t: ACP was an agent standard from IBM Research that merged into A2A.
+f: AGENTS.md is a network protocol. >> It is a plain text file that coding agents read.
+f: AP2 is a new version of A2A. >> It is about payments and can be used with A2A.
+f: goose is a rival to MCP. >> It is an agent that uses MCP.
+f: ACP is still developed as a separate standard. >> It merged into A2A in 2025.
+sc: You match four names to what they do: a payment proof, a notes file, an agent program and a merged standard.
+sc: A project keeps a plain file that tells coding agents how to run its tests.
+link: aaif, a2aext, lsp, a2ahistory
+not: aaif
+src: L-aaif, L-acp, A-extl, B-aaif
+pic: coin, scroll, gull
+
+# disagree | Where the sources disagree | source disagreements
+spot: the two clocks
+def: Known places where official documents or reports do not match each other, listed honestly so that you are not caught out.
+why: If you meet two different answers, you should know that both exist and which one is safer to rely on.
+mem: Two harbour clocks show different times and argue all day. Beneath them an owl holds a sign: "Check the rule book. Then check the other rule book."
+cmp: It is like two maps of one town drawn in different years.
+ex: One A2A section closes streams only on final states. Another also closes them when input is needed.
+ex: The A2A text says to subscribe with POST, while its data model file says GET.
+ex: The A2A specification advises TLS 1.3, while its business guide says 1.2 or higher.
+org: This app's author compared the documents in December 2026. Later editions may have fixed some of these.
+dia: vs | One source | Another source
+> A2A stream ends | On final states | Also on pauses
+> Subscribe uses | POST (text) | GET (a2a.proto)
+> TLS advice | 1.3 or later | 1.2 or higher
+> A2A joined AAIF | 17 Aug 2026 (press) | 27 Aug 2026 (own blog)
+t: A2A's documents differ on whether a stream closes when a task needs input.
+t: A2A's text and its a2a.proto file differ on POST or GET for subscribing to a task.
+t: A2A's a2a.proto file is the official source for its data model.
+t: A good A2A client copes with a stream that closes at a pause.
+f: Official documents never contradict each other. >> They sometimes do, especially after big changes.
+f: When A2A's guides and data model differ, a blog post should decide. >> The data model file is the official source for data. Testing with the real agent helps too.
+f: A disagreement between sources means the protocol does not work. >> Usually only small details differ, and careful clients can handle both.
+f: This app hides points where the sources disagree. >> It lists them here on purpose.
+sc: Two official pages give different answers about when a live stream ends, so you write code that handles both.
+sc: Before trusting one page, you compare it with the data model file and note the mismatch.
+link: streaming, bindings, a2ahistory
+src: A-spec, A-proto, A-async, A-ent, A-aaif
+pic: clock, clock, scale

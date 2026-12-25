@@ -1,0 +1,30 @@
+{
+ "name": "MCP & A2A Mastery",
+ "short_name": "MCP+A2A",
+ "description": "Learn MCP and A2A in three days. Works offline.",
+ "lang": "en",
+ "start_url": "../",
+ "scope": "../",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#071A24",
+ "theme_color": "#0F3A6B",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

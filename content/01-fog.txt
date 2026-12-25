@@ -1,0 +1,260 @@
+@ fog | 1 | Fogbound Pier | Why does a clever model need a protocol at all? | both | lighthouse
+story: You arrive at Signal Harbour in thick fog. A brilliant captain sits at the end of the pier. The captain knows ten thousand books by heart, but cannot see the water, open a door or lift a crate. Everything in this harbour exists to fix that.
+sum: A language model only knows its training and the text in front of it. Tools let it look and act. But every app wiring itself to every service is endless work, so people agreed on shared rules. MCP is the rules for an agent reaching its tools. A2A is the rules for one agent working with another.
+
+# context | The context window | context window
+spot: the captain's tiny desk
+def: The limited stretch of text a language model can read at one moment. Anything outside it, the model cannot see.
+why: A model's training ends on a fixed date and holds none of your private files. Fresh or private facts must be placed in front of it as text.
+mem: A giant captain is squeezed behind a doll-sized desk. Every new letter that lands pushes an old one off the edge into the sea with a loud plop.
+cmp: It is like an open-book exam where only one small desk of notes is allowed.
+ex: You paste a contract into a chat. The model can now answer questions about that contract, because its text is in view.
+ex: You ask about this morning's email without giving the model any access. It cannot know, however clever it is.
+ex: An app loads 300 tool descriptions before you type a word. Much of the desk is already full.
+org: The word "context" in Model Context Protocol comes from this need: getting the right text in front of the model at the right moment.
+dia: stack | What sits on the desk
+> Instructions from the app | The app's own rules for the model come first.
+> Descriptions of tools | Every tool the model may use is described in text, and that text takes space.
+> The conversation | Your messages and the model's replies.
+> Fetched facts | Files, search results and tool results brought in to help.
+t: The context window has a fixed size, so everything placed in it competes for room.
+t: Tool descriptions use up space in the context window before the user has asked anything.
+t: A model can answer about a private file once the file's text is placed in its context window.
+t: Text that falls outside the context window has no effect on the model's reply.
+t: The context window is measured in tokens, which are small pieces of words.
+f: The context window stores everything the model has ever been told. >> It holds only the text supplied for the current reply. Nothing outside it is seen.
+f: Putting text in the context window retrains the model. >> The model's training stays fixed. The text only guides this reply.
+f: A model can look past its context window if the question is important enough. >> There is no way to look past it. The missing text has to be brought in.
+f: Adding more tools never costs any context space. >> Each tool's name, description and input rules are text the model must read.
+sc: A model answers perfectly about page 3 of a report but knows nothing of page 90, because page 90 was never supplied.
+sc: An assistant becomes slow and muddled after its app loads hundreds of tool descriptions up front.
+mc: A model says it cannot know your calendar for today. What is the simplest true reason? >> The calendar's text was never placed in front of it >> The model was trained on too few calendars ;; Calendars cannot be written as text ;; The model has forgotten an earlier training run >> The model sees training plus the text it is given now. Today's calendar is in neither.
+link: toolcall, resource, progressive
+src: M-intro, M-client
+pic: captain, letter, desk
+
+# toolcall | Tool calling | function calling
+spot: the speaking tube
+def: A pattern where the model writes a structured request for an action, and ordinary software carries the action out and returns the result as text.
+why: A model can only produce text. To check a price or send an email, something else has to do the work on its behalf.
+mem: The captain shouts "WEATHER, LISBON!" down a brass tube. An octopus below pulls eight levers at once and slaps a wet paper reply back up the tube.
+cmp: It is like ordering at a restaurant: you fill in the order slip, the kitchen cooks.
+ex: Asked "Is it raining in Oslo?", the model writes a request for a weather tool with the city Oslo. The app runs it and hands back "light rain".
+ex: Asked to add 48,213 and 9,977, the model calls a calculator instead of guessing.
+ex: Asked to book a room, the model fills in the date and room size, and the booking software makes the reservation.
+org: Model makers offered this in their own formats before MCP existed. MCP did not invent it; it standardised how tools are described and reached.
+dia: seq | You, Model, App, Tool
+> You>Model | Rain in Oslo? | You ask a question the model cannot know.
+> Model>App | call weather(Oslo) | The model writes a structured request. It does not run anything itself.
+> App>Tool | run it | The app checks the request and runs the real code.
+> Tool>App | light rain | The tool returns its result.
+> App>Model | result as text | The app places the result in the model's context.
+> Model>You | Yes, light rain | The model answers using the fresh fact.
+t: In tool calling, the model writes the request and separate software runs it.
+t: The result of a tool call goes back into the model's context as more input.
+t: The app sits between the model and the tool, so it can check or refuse a request.
+t: Tool calling existed before MCP, in formats that differed between model makers.
+t: The model chooses a tool by reading its name and description.
+f: The model runs the tool's code inside itself. >> The model only writes a request. The app or a server runs the code.
+f: Tool calling was invented by MCP. >> It came first. MCP standardised how tools are found, described and called.
+f: Once the model asks for a tool, nothing can stop it from running. >> The app sits in between and can check, ask the user, or refuse.
+f: A tool's result is shown to the user but never to the model. >> The result returns to the model's context so it can continue.
+sc: A model outputs a neat request naming "convert_currency" with an amount. The app runs it and feeds the number back.
+sc: A chatbot stops guessing at sums and sends them to a calculator program instead.
+mc: Which part of the system runs the real code when a model "uses" a tool? >> Ordinary software outside the model >> The model's own memory ;; The user's keyboard ;; The context window >> The model only produces a request in text. Software outside it does the work.
+link: context, agent, tool
+not: tool, agent
+src: M-learn, M-tools
+pic: captain, octopus, tube
+
+# agent | An AI agent | agent, agents
+spot: the pacing deck
+def: A system in which a language model works toward a goal in a loop: decide, act, look at the result, and decide again.
+why: Real jobs take many steps, and the right next step depends on what the last one revealed.
+mem: A robot in a sailor's hat walks in a perfect circle on the deck, wearing a groove into the planks. Each lap it picks up one clue and squeaks "Next!"
+cmp: It is like a plumber who tests, tightens and tests again, rather than following a fixed script.
+ex: Told to fix a failing test, it reads the error, edits a file, runs the test, sees a new error and tries again.
+ex: Told to plan a trip, it checks flights, finds none on Friday, and changes its search to Saturday.
+ex: Told to tidy a shared folder, it lists the files, asks you about two unclear ones, then moves the rest.
+org: The A2A documents describe agents as systems that reason, plan and hold multi-turn exchanges, unlike tools that do one set job.
+dia: loop | The agent loop
+> Goal and context | It starts with a goal and whatever it can currently see.
+> Decide | The model chooses the next step.
+> Act | A tool is called or a question is asked.
+> Look | The result comes back and is read.
+> Good enough? | If not, go round again. If so, stop and report.
+t: An agent chooses its next step from what it has just seen, not from a fixed script.
+t: An agent usually needs tools, because a model alone can only produce text.
+t: An agent can stop to ask a person for missing information.
+t: The model is one part of an agent; the loop and the tools around it are other parts.
+t: Agents built by different teams often use different frameworks and models.
+f: An agent and a language model are the same thing. >> The model is the reasoning part. The agent also has a goal, a loop and usually tools.
+f: An agent always follows the same fixed list of steps. >> It decides each step from the latest result.
+f: An agent must finish without ever asking a person anything. >> Many agents pause to ask for missing details or approval.
+f: MCP is a kind of agent. >> MCP is a set of rules an agent's software can use to reach tools and data.
+sc: A program is told "get this report ready". It searches, notices a missing figure, looks elsewhere, then writes the draft.
+sc: Software reads an error, changes its plan and tries a different fix, with no script telling it which fix to try.
+mc: What most clearly separates an agent from a single tool call? >> It repeats a decide, act and look loop toward a goal >> It uses a bigger context window ;; It never needs outside data ;; It runs only on local computers >> One tool call is one action. The loop toward a goal is what makes an agent.
+link: toolcall, notools, a2aline
+not: toolcall
+src: A-what, A-mcp
+pic: robot, clock, rope
+
+# mxn | The M×N problem | M×N, MxN, N×M
+spot: the tangled jetty
+def: The explosion of custom connections needed when many apps must each be joined separately to many services.
+why: It names the cost that made a shared standard worth building. Naming the waste shows what any solution has to remove.
+mem: Five ships and six warehouses are tied together by thirty ropes. A crab in a party hat trips over all of them and drags the whole harbour an inch to the left.
+cmp: It is like every phone needing a different charger for every wall socket.
+ex: 5 AI apps and 6 services need 5 × 6 = 30 custom links. With one shared standard they need 5 + 6 = 11 adapters.
+ex: A code editor and a chat app each write their own GitHub link, then both break when GitHub changes.
+ex: A small team wants its database reachable from ten AI apps, and cannot afford to write ten plug-ins.
+org: MCP's co-creator David Soria Parra described the problem this way after growing tired of copying text between a chat app and a code editor in mid-2024.
+dia: mesh | 5 apps, 6 services
+> Without a standard | Every app builds its own link to every service: 5 × 6 = 30 links.
+> With a standard | Each side speaks one shared language once: 5 + 6 = 11 adapters.
+t: With M apps and N services, separate links need M × N pieces of work.
+t: A shared standard turns M × N links into roughly M + N adapters.
+t: Ten apps and twenty services need 200 custom links but only 30 adapters under one standard.
+t: Every custom link must also be maintained when either side changes.
+t: The Language Server Protocol had already solved the same shape of problem for code editors and programming languages.
+f: A shared standard needs M × N adapters. >> It needs about M + N, because each side adapts once.
+f: The problem disappears if every model becomes smarter. >> It is a wiring problem. A clever model still needs a connection to each service.
+f: The problem only matters for very large companies. >> A small team with one service and ten possible apps feels it too.
+f: MCP was the first standard ever to tackle this shape of problem. >> The Language Server Protocol did it earlier for code editors.
+sc: Four chat apps and seven company systems lead to a plan for twenty-eight separate plug-ins.
+sc: Each new AI app means rewriting the same connectors for mail, files and calendar all over again.
+mc: 8 apps must reach 9 services. How many pieces of work with and without a shared standard? >> 17 with, 72 without >> 72 with, 17 without ;; 8 with, 9 without ;; 17 with, 17 without >> A standard needs 8 + 9 = 17. Separate links need 8 × 9 = 72.
+link: protocol, mcpline, lsp
+src: R-lat, B-launch
+pic: crab, rope, ship
+
+# protocol | A protocol | protocol, open protocol
+spot: the flag locker
+def: An agreed set of rules for what messages look like, in what order they go, and what each one means.
+why: Two programs written by strangers can only work together if both know in advance how to speak and what to expect.
+mem: A parrot opens a locker and hurls out coloured flags. Two ships that have never met read the same flags and burst into the same dance.
+cmp: It is like the rules of the road. Strangers can share a junction because all know what a red light means.
+ex: Web browsers and web servers are made by different people, yet HTTP lets any browser open any site.
+ex: Email from one company's service arrives at another's, because both follow the same mail rules.
+ex: An MCP client written in Python can call an MCP server written in Go.
+org: MCP and A2A are both open: the rules are public, free to use, and now looked after under the Linux Foundation.
+dia: grid | What the rules settle
+> Shape | What a message must contain.
+> Order | Who speaks first and what may follow.
+> Meaning | What each name and code stands for.
+> Errors | How to say that something went wrong.
+> Versions | How to tell which edition of the rules is in use.
+t: A protocol describes how programs talk, not how each program is built inside.
+t: Two programs in different programming languages can work together if both follow the same protocol.
+t: An open protocol publishes its rules so anyone may build with them.
+t: A protocol needs version labels, because its rules change over time.
+t: In MCP and A2A documents, the word MUST marks a rule that cannot be broken.
+f: A protocol is a program you install. >> It is a set of rules. Programs called SDKs or libraries put the rules into practice.
+f: Both sides of a protocol must be written in the same programming language. >> Only the messages must match. The languages can differ.
+f: SHOULD and MUST mean the same thing in a specification. >> MUST is an absolute rule. SHOULD is strong advice that may be set aside for a good reason.
+f: An open protocol belongs to one company that approves each use. >> Its rules are public and anyone may use them.
+sc: Two companies that have never met publish programs that work together on the first try, thanks to one public rulebook.
+sc: A document says what a message must contain and what each error code means, but not how to build the software.
+mc: What does the word MUST signal in the MCP and A2A specifications? >> An absolute requirement >> A friendly suggestion ;; A feature due in the next version ;; A rule for servers only >> Both use the standard keywords where MUST is required and SHOULD is strong advice.
+link: mxn, lsp, mcpline, a2aline
+not: mcpline, a2aline, lsp
+src: M-spec, A-spec
+pic: parrot, flag, ship
+
+# lsp | The Language Server Protocol | LSP
+spot: the old lighthouse plan
+def: An earlier standard that lets any code editor get smart help for any programming language, through one shared set of messages.
+why: It proved that one shared language could end a many-to-many wiring mess, so MCP's makers borrowed its approach.
+mem: A dusty lighthouse blueprint falls open and unfolds into a tiny working lighthouse. A young captain copies it, adds an octopus, and paints a new name on the door.
+cmp: It is like the first standard plug: later inventors copied the idea for new kinds of device.
+ex: One Python language helper serves many editors, instead of being rewritten for each one.
+ex: MCP uses JSON-RPC messages, the same message style this older standard uses.
+ex: Just as an editor asks for code hints, an AI app asks a server for tools.
+org: The MCP specification names it as an inspiration. MCP's co-creators said they reused its answer to the many-to-many problem and changed the parts that had drawn criticism.
+dia: vs | Older standard | MCP
+> Joins | Editors and languages | AI apps and services
+> Shares | Code hints, errors, jumps | Tools, resources, prompts
+> Messages | JSON-RPC | JSON-RPC
+> Solves | Many editors × many languages | Many apps × many services
+t: The Language Server Protocol joins code editors with programming-language helpers.
+t: MCP's specification says it takes some inspiration from the Language Server Protocol.
+t: The Language Server Protocol and MCP both use JSON-RPC messages.
+t: The Language Server Protocol came before MCP.
+t: MCP's makers kept what worked in the Language Server Protocol and changed parts that had been criticised.
+f: The Language Server Protocol is a part of MCP. >> It is a separate, older standard. MCP borrowed ideas from it.
+f: The Language Server Protocol connects AI models to databases. >> It connects code editors to language helpers.
+f: MCP was designed with no earlier model to learn from. >> Its makers openly name the Language Server Protocol as an inspiration.
+f: The Language Server Protocol was made for agents to talk to each other. >> It serves code editors. Agent-to-agent talk is A2A's job.
+sc: One helper for the Rust language gives hints in several different code editors without being rewritten.
+sc: MCP's makers look back at an older editor standard that had already tamed a many-to-many mess.
+link: mxn, jsonrpc, mcpline
+not: protocol
+src: M-spec, R-lat
+pic: scroll, lighthouse, octopus
+
+# mcpline | MCP in one line | MCP, Model Context Protocol
+spot: the vertical crane
+def: An open standard for connecting an AI application downward to the outside data and tools it needs.
+why: It lets a service be connected once and then used by many AI apps, instead of being rewired for each.
+mem: A bright blue crane stands dead straight, dropping a hook from the captain's cabin to the warehouse. Up comes a crate, a fish and a very surprised accountant.
+cmp: The official docs compare it to a USB-C port: one shape of plug for many devices.
+ex: A chat app connects to a calendar server and can read your free slots.
+ex: A code editor connects to an error-tracking server and pulls up the crash you mention.
+ex: A design app's server lets an assistant read a layout and write matching code.
+org: Anthropic released it as open source on 25 November 2024. David Soria Parra and Justin Spahr-Summers created it.
+dia: flow | From question to answer
+> You ask your AI app | "What broke last night?"
+> The app finds a suitable tool | A connected server offers error reports.
+> The tool runs on the server | The server looks up the real data.
+> The result comes back up | The model reads it and answers you.
+t: MCP stands for Model Context Protocol.
+t: MCP was released as open source on 25 November 2024 by Anthropic.
+t: MCP connects an AI application to tools, data and prompt templates.
+t: MCP sets how context is exchanged, not how the app uses its model.
+t: A service wrapped once for MCP can be used by any app that speaks MCP.
+f: MCP is an AI model made by Anthropic. >> It is an open standard. It contains no model.
+f: MCP only works with Claude. >> It is open, and many apps and model makers support it.
+f: MCP tells an app which model to use. >> It covers the exchange of context only. The app chooses its model.
+f: MCP is mainly for agents bargaining with other agents. >> That is A2A's job. MCP joins an agent to its tools and data.
+sc: A team wraps its stock database once, and three different AI apps can then query it.
+sc: An assistant needs to read files and query a database, so its builder picks a standard for reaching tools.
+mc: Which direction does MCP point in the usual picture of the two protocols? >> Vertically, from an agent to its tools and data >> Horizontally, from an agent to a peer agent ;; Backwards, from a model to its training ;; Outwards, from one user to another >> The common picture: MCP is vertical, A2A is horizontal.
+link: a2aline, host, server, vsmcp
+not: vsmcp
+src: M-intro, B-launch, B-two
+pic: crane, crate, fish
+
+# a2aline | A2A in one line | A2A, Agent2Agent
+spot: the two signalling ships
+def: An open standard that lets independent agents find each other, talk, and hand over work, without seeing inside one another.
+why: Agents built by different teams and vendors would otherwise be stuck on separate islands, or be squeezed into looking like simple tools.
+mem: Two coral-red ships wink lamps at each other across the waves. Neither can see into the other's cabin, where someone is clearly juggling lobsters.
+cmp: It is like two companies working under contract. Each knows what the other offers, not how its office runs.
+ex: A travel assistant asks an airline's agent for flights and a hotel's agent for rooms.
+ex: A hiring manager's agent asks a sourcing agent for candidates, then a background-check agent for checks.
+ex: A shop's agent asks a supplier's agent whether a part is in stock, and the two settle a delivery date.
+org: Google announced it on 9 April 2025 with more than 50 technology partners, and gave it to the Linux Foundation that June.
+dia: seq | Your agent, Remote agent
+> Your agent>Remote agent | who are you? | Your agent reads the remote agent's public card.
+> Your agent>Remote agent | find me a flight | It sends a message with the job.
+> Remote agent>Your agent | working on it | The remote agent opens a task and tracks it.
+> Remote agent>Your agent | which day? | It may ask for more detail.
+> Your agent>Remote agent | Saturday | The conversation continues.
+> Remote agent>Your agent | here is the ticket | The finished result comes back.
+t: A2A stands for Agent2Agent.
+t: Google announced A2A on 9 April 2025.
+t: A2A lets agents work together without exposing their inner workings.
+t: A2A was donated to the Linux Foundation in June 2025.
+t: A2A works across agents built with different frameworks and by different vendors.
+f: A2A replaces MCP. >> They solve different layers and are often used together.
+f: A2A needs both agents to run on the same model. >> The models, frameworks and vendors can all differ.
+f: A2A lets one agent read another agent's memory. >> Agents stay opaque. They share messages and results, not their insides.
+f: A2A was created by Anthropic. >> Google created and announced it. Anthropic created MCP.
+sc: A bank's assistant must hand a job to an insurer's agent, built by strangers on a different framework.
+sc: Two agents trade questions and results across company borders, with neither one revealing how it works.
+mc: Which pairing of maker and announcement date is right? >> A2A: Google, April 2025 >> A2A: Anthropic, November 2024 ;; A2A: the Linux Foundation, June 2024 ;; A2A: OpenAI, April 2025 >> Google announced A2A on 9 April 2025. The Linux Foundation took it on in June 2025.
+link: mcpline, opaque, vsmcp, card
+not: vsmcp
+src: G-a2a, A-what, L-a2a
+pic: ship, lantern, ship

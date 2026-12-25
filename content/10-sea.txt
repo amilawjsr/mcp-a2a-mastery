@@ -1,0 +1,246 @@
+@ sea | 3 | The Open Sea | Why do agents need a different language to talk to each other? | a2a | ships
+story: Day three. You sail beyond the harbour wall, and there are other ships out here, each with a captain of its own. You cannot order them about like cranes. You must hail them, read their nameplate and ask.
+sum: Another agent is not a tool. It thinks, asks and may refuse. A2A treats it as a peer whose insides stay hidden. Each agent publishes a card saying who it is, what it can do and how to reach it.
+
+# notools | Why agents are not tools | agents are not tools
+spot: the angry crane
+def: The argument that an independent agent should be treated as a colleague you talk with, not as a function you call once.
+why: Squeezing an agent into one fixed call throws away its ability to ask questions, take its time or say no.
+mem: Someone sticks a lever on a sea captain and pulls it. He looks at the lever, looks at them, and slowly puts down his soup.
+cmp: You press a vending machine's button. You do not press a chef's button.
+ex: A calculator takes numbers and returns a number: a tool.
+ex: A travel agent asks "Is a stop in Doha acceptable?": a colleague.
+ex: A supplier's agent refuses an order because the part is recalled.
+org: Google's launch post put it first among A2A's five principles: let agents use their full abilities and do not limit them to being a "tool".
+dia: vs | A tool | An agent
+> Input | Fixed fields | Open conversation
+> Talk | One call, one answer | Many turns
+> Memory of the job | Usually none | Keeps track of it
+> Can it refuse or ask? | Not really | Yes
+t: A tool has well-defined inputs and outputs, while an agent can hold a conversation.
+t: An agent may ask a question back before it finishes the work.
+t: Wrapping an agent as a simple tool hides much of what it can do.
+t: An agent can decide to refuse a job.
+f: An agent and a tool differ only in speed. >> They differ in kind: an agent reasons, converses and can refuse.
+f: A2A was made because tools do not work well. >> Tools work well for set jobs. A2A covers work with independent agents.
+f: Any agent can be wrapped as a tool with nothing lost. >> Back-and-forth talk and negotiation are lost.
+f: A calculator is best offered as an A2A agent. >> It is a simple tool with fixed inputs, so MCP fits.
+sc: A remote program asks "Is a stop in Doha acceptable?" before it continues with the booking.
+sc: A reviewer warns that a one-shot function call would lose the other side's ability to negotiate.
+link: agent, a2aline, opaque, vsmcp
+not: opaque, vsmcp
+src: G-a2a, A-mcp, A-what
+pic: crane, captain, mask
+
+# actors | The three actors in A2A | A2A client, A2A server, remote agent
+spot: the three deckchairs
+def: The parts played in any exchange: the person who wants something, the agent that asks on their behalf, and the agent that does the work.
+why: Clear names for each role make it obvious who sends, who answers and who the work is for.
+mem: Three deckchairs. One guest yawns "I'd like a holiday." The second runs about shouting. The third calmly folds a paper aeroplane that really flies.
+cmp: It is like you, your personal assistant, and the travel agency the assistant calls.
+ex: You ask your assistant for a trip. It contacts an airline's agent.
+ex: One agent can ask in one exchange and do the work in the next.
+ex: The "person" can also be an automated service, such as a nightly job.
+org: The specification calls them the user, the A2A client or client agent, and the A2A server or remote agent.
+dia: seq | User, Client agent, Remote agent
+> User>Client agent | plan my trip | The user states a goal.
+> Client agent>Remote agent | find flights | The client agent asks on the user's behalf.
+> Remote agent>Client agent | three options | The remote agent does the work.
+> Client agent>User | here is a plan | The client agent reports back.
+t: In A2A, the client agent starts the communication.
+t: In A2A, the remote agent does the work and returns results.
+t: In A2A, one agent can be a client in one exchange and a server in another.
+t: In A2A, the user may be a person or an automated service.
+f: In A2A, the server is always the more powerful agent. >> The names only say who asks and who answers.
+f: An agent is always either an A2A client or an A2A server. >> It can play both parts in different exchanges.
+f: In A2A, the user talks directly to the remote agent. >> The client agent acts on the user's behalf.
+f: In A2A, the remote agent must run on the user's machine. >> It is usually somewhere else, reached over the web.
+sc: You ask your assistant, your assistant asks an airline's agent, and the answer flows back.
+sc: An agent answers one request, then turns around and asks a third agent for help.
+link: a2aline, opaque, task
+src: A-key, A-spec
+pic: captain, robot, ship
+
+# opaque | Opaque execution | opaque, opaque agents
+spot: the painted portholes
+def: The principle that agents work together without showing each other their memory, plans or tools.
+why: Companies will not reveal their inner workings, and an outsider should not depend on them anyway.
+mem: Every porthole is painted black. From inside come hammering, singing and the smell of toast. Then a perfect ship's wheel slides out of a hatch.
+cmp: It is like a restaurant: you see the menu and the meal, not the kitchen arguments.
+ex: An insurer's agent returns a quote but not its pricing formula.
+ex: A supplier swaps its model overnight, and no partner notices.
+ex: An agent uses six tools inside, and the other side sees only the final file.
+org: It is one of A2A's guiding principles. The specification says it protects intellectual property, privacy and security.
+dia: vs | Others can see | Stays hidden
+> Abilities | Skills on its card | How they work
+> Work | Status and messages | Plans and reasoning
+> Results | Finished outputs | Tools and data used
+t: Under opaque execution, agents share results but not their inner reasoning.
+t: Opaque execution lets a company change its agent's model without telling partners.
+t: Opaque execution helps protect intellectual property.
+t: Opaque execution is one of A2A's guiding principles.
+f: Opaque execution means that agents hide their abilities. >> Abilities are published on a card. The inner workings are hidden.
+f: Opaque execution means messages are unreadable. >> Messages are clear. It is the inside of the agent that is hidden.
+f: Opaque execution stops an agent from reporting progress. >> It can report status without revealing how it works.
+f: Opaque execution requires both agents to share a memory. >> They share no memory at all.
+sc: A partner's agent gives you a price but never shows how it was worked out.
+sc: A supplier replaces its whole system overnight, and your agent notices nothing.
+link: a2aline, notools, card, isolation
+not: notools
+src: A-spec, A-what
+pic: bottle, mask, gear
+
+# principles | A2A's five guiding principles | five principles
+spot: the compass rose
+def: The aims that shaped the agent-to-agent standard: simple, ready for business, patient, open to all media, and respectful of private insides.
+why: They explain the design, such as why it uses ordinary web tools and why work can last for days.
+mem: A compass with five points: a paper boat, a necktie, a sleeping tortoise, a singing painting and a locked door.
+cmp: They are like a ship's articles: a short list that the whole crew signs before sailing.
+ex: Simple: it reuses HTTP, JSON-RPC and Server-Sent Events.
+ex: Patient: a job may wait two days for a person's approval.
+ex: Open to all media: text, files, images and data are all allowed.
+org: Google's April 2025 post listed a similar five in different words. The specification now has its own list, given here.
+dia: grid | The five aims
+> Simple | Reuse known web standards.
+> Enterprise ready | Sign-in, privacy, tracing and monitoring.
+> Async first | Built for long jobs and waiting people.
+> Modality agnostic | Text, sound, images, files and data.
+> Opaque execution | No need to reveal the insides.
+t: A2A reuses existing web standards such as HTTP, JSON-RPC and Server-Sent Events.
+t: A2A was designed with very long jobs in mind.
+t: A2A messages can carry text, files and structured data.
+t: A2A aims to use normal business practices for sign-in and monitoring.
+f: A2A invented a new way to move data across networks. >> It reuses well-known web standards.
+f: A2A supports only text. >> It is open to many kinds of content.
+f: A2A assumes that every job finishes in seconds. >> It was built for jobs that may take hours or days.
+f: A2A asks agents to share their reasoning. >> It respects opaque execution.
+sc: A team lists five aims on a wall, including "patient enough to wait for a human" and "any kind of media".
+sc: Someone asks why the agent standard uses ordinary HTTP, and the answer is found in a short list of aims.
+link: opaque, a2aline, async3
+not: opaque
+src: A-spec, G-a2a
+pic: map, anchor, bottle
+
+# threelayers | A2A's three layers | three layers, data model, bindings layer
+spot: the three-decker ship
+def: The split of the standard into what things are, what you can do with them, and how that is written on the wire.
+why: It lets the meaning stay the same while the way of sending changes, so new ways can be added safely.
+mem: A three-deck ship: the bottom deck holds statues, the middle deck people using them, and the top deck the same scene in three languages at once.
+cmp: It is like chess: the pieces, the moves, and the way moves are written down.
+ex: "Task" is a thing in the bottom layer.
+ex: "Send a message" is an action in the middle layer.
+ex: "POST /message:send" is one way of writing that action, in the top layer.
+org: Version 1.0 reorganised the specification this way. One file, a2a.proto, is now the official source for the data model.
+dia: stack | From wire to meaning
+> Bindings | JSON-RPC, gRPC and HTTP+JSON: how it is sent.
+> Operations | Send, get, list, cancel and subscribe: what you can do.
+> Data model | Task, message, part, artifact and card: what things are.
+t: A2A's data model layer defines things such as tasks, messages and artifacts.
+t: A2A's operations layer says what can be done, without saying how it is sent.
+t: A2A's bindings layer maps operations to real ways of sending.
+t: The file a2a.proto is the official source for A2A's data model.
+f: A2A's three layers are three versions of the protocol. >> They are three levels of description in one version.
+f: Each A2A binding has its own meaning of "task". >> The data model is shared by all bindings.
+f: A2A's layers are the user, the client and the server. >> Those are actors. The layers are data, operations and bindings.
+f: Adding a new A2A binding changes the data model. >> The data model stays the same.
+sc: An architect explains that a "task" means the same thing however it is sent.
+sc: A new way of sending is added, and neither the things nor the actions have to change.
+link: bindings, operations, layers
+not: bindings, operations
+src: A-spec, A-new
+pic: ship, letter, chest
+
+# card | The Agent Card | Agent Card, agent-card.json
+spot: the ship's nameplate
+def: A public JSON document in which an agent says who it is, what it can do, where to reach it and how to sign in.
+why: Before asking a stranger for help, you need to know what they do and how to contact them.
+mem: A ship hangs a card the size of a sail: "HELLO! I bake maps. Knock on the blue door. Password required. I love dogs."
+cmp: It is a business card, with opening hours and entry rules on the back.
+ex: "Recipe Agent" lists two skills, one web address and "Bearer token needed".
+ex: A card says streaming: true, so the client may ask for live updates.
+ex: A card lists version 1.0 and 0.3 addresses for old and new partners.
+org: It has been part of the standard since the start. In version 1.0 the single address became a list, supportedInterfaces.
+dia: parts | Agent Card
+> name, description | Who the agent is.
+> supportedInterfaces | Where and how to reach it, best first.
+> capabilities | Streaming, push and extensions.
+> skills | What it can do, with examples.
+> securitySchemes | How to sign in.
+> signatures | Optional proof that nobody changed it.
+t: An A2A Agent Card is a JSON document that describes an agent.
+t: An A2A Agent Card lists the agent's skills.
+t: An A2A Agent Card tells clients how to sign in.
+t: The first entry in an Agent Card's supportedInterfaces is the preferred one.
+t: An A2A Agent Card says whether the agent supports streaming.
+f: An A2A Agent Card contains the agent's passwords. >> It says which sign-in methods are needed. It must not hold secrets.
+f: An A2A Agent Card describes how the agent works inside. >> It describes what the agent offers. The insides stay hidden.
+f: Reading an A2A Agent Card starts a task. >> It is only reading. A task starts after a message is sent.
+f: An A2A Agent Card can list only one address. >> It has a list of interfaces, each with its own address.
+sc: Before sending any work, your agent reads a public JSON file with the other's name, skills and address.
+sc: A document says "streaming: true", lists three skills, and names the sign-in method needed.
+mc: Where would a client look to learn whether an agent supports live updates? >> The capabilities part of its card >> The first message it sends ;; The task's history ;; The user's settings >> Optional features are declared under capabilities.
+link: discovery, agentskill, signed, extcard, discover
+not: discovery, agentskill
+src: A-spec, A-proto, A-key
+pic: card, ship, parrot
+
+# discovery | Finding an agent | agent discovery, well-known
+spot: the crow's nest
+def: The ways a client can get hold of another agent's card: a standard address, a catalogue, or being told directly.
+why: A card is useless if nobody can find it, and different settings need different ways of looking.
+mem: From the crow's nest a gull with binoculars looks in three places: the usual front door, the big yellow book, and a note stuck to its own forehead.
+cmp: It is like finding a plumber: through their website, a directory or a friend's note.
+ex: https://shop.example/.well-known/agent-card.json is the standard place.
+ex: A company catalogue lists 60 approved agents to search by skill.
+ex: A developer simply types the address into a settings file.
+org: The standard address follows RFC 8615. A2A does not yet define one standard interface for catalogues.
+dia: vs | Good for | Weak point
+> Standard address | Public agents | You must know the website
+> Catalogue | Companies and markets | No standard interface yet
+> Told directly | Private or fixed pairs | Changes need an update by hand
+t: The standard place for an A2A Agent Card is /.well-known/agent-card.json.
+t: An A2A client can find agents through a curated catalogue.
+t: An A2A client can be given an agent's address directly in its settings.
+t: A2A does not define a standard interface for agent catalogues.
+t: A2A Agent Cards can be stored for a while using normal web caching rules.
+f: A2A has one global catalogue of all agents. >> There is none. Catalogues are run by whoever wants one.
+f: An A2A agent must be public to be found. >> It can be listed privately or set up directly.
+f: The A2A well-known address holds the agent's program. >> It holds only the card.
+f: A2A clients find agents by scanning the internet. >> They use a known address, a catalogue or direct settings.
+sc: A client knows only the website "shop.example" and checks one standard path for a description file.
+sc: A company runs a searchable list of approved agents for its staff.
+link: card, registry, extcard
+not: card
+src: A-disc
+pic: gull, telescope, map
+
+# agentskill | Skills on the card | AgentSkill, agent skill
+spot: the signal banners
+def: Entries on an agent's card that each describe one thing it is good at, with tags and example requests.
+why: A client must choose among many agents. Clear entries let it match a need to the right one.
+mem: Banners along the rail: "I FIX SAILS", "I TELL JOKES", "I DO BOTH AT ONCE". Under each hangs a sample customer, smiling nervously.
+cmp: They are like the service list in a salon window.
+ex: "Book flights", tagged travel, with the example "Find me a cheap flight to Rome".
+ex: A client looks for the tag "translation" and finds two agents.
+ex: One entry accepts images, although the agent's default is text.
+org: They are part of the core data model, and are described there as descriptive rather than strict.
+dia: parts | One skill entry
+> id and name | A unique label and a readable one.
+> description | What it does, in detail.
+> tags | Keywords for matching.
+> examples | Sample requests.
+> inputModes | Optional: the kinds of content it accepts.
+t: Each skill on an A2A Agent Card has an id, a name, a description and tags.
+t: A skill on an A2A Agent Card can include example requests.
+t: A skill on an A2A Agent Card can accept different content types from the agent's defaults.
+t: Skills on an A2A Agent Card help a client choose the right agent.
+f: A skill on an A2A Agent Card is a function with fixed inputs. >> It is a description of an ability. You still ask by sending a message.
+f: A skill on an A2A Agent Card is the same as a SKILL.md file. >> A SKILL.md file teaches a model how to work. A card entry advertises an ability.
+f: A client calls a skill by its id, as with a tool. >> A2A has no "call skill" action. The client sends a message.
+f: An A2A Agent Card must list exactly one skill. >> It can list many.
+sc: A client compares tags such as "travel" and "translation" to decide which agent to contact.
+sc: An entry reads "Book flights", with the sample request "Find me a cheap flight to Rome".
+link: card, skills, tool
+not: card, skills
+src: A-spec, A-proto
+pic: flag, ship, gull

@@ -1,0 +1,80 @@
+M-intro | MCP docs: What is MCP | https://modelcontextprotocol.io/docs/getting-started/intro | spec
+M-learn | MCP docs: Architecture overview | https://modelcontextprotocol.io/docs/learn/architecture | spec
+M-servers | MCP docs: Understanding servers | https://modelcontextprotocol.io/docs/learn/server-concepts | spec
+M-arch | MCP specification 2026-07-28: Architecture | https://modelcontextprotocol.io/specification/2026-07-28/architecture | spec
+M-spec | MCP specification 2026-07-28: Overview | https://modelcontextprotocol.io/specification/2026-07-28 | spec
+M-base | MCP specification: Base protocol | https://modelcontextprotocol.io/specification/2026-07-28/basic | spec
+M-ver | MCP specification: Versioning | https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning | spec
+M-disc | MCP specification: Discovery | https://modelcontextprotocol.io/specification/2026-07-28/server/discover | spec
+M-mrtr | MCP specification: Multi round-trip requests | https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr | spec
+M-sub | MCP specification: Subscriptions | https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/subscriptions | spec
+M-prog | MCP specification: Progress | https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/progress | spec
+M-canc | MCP specification: Cancellation | https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/cancellation | spec
+M-stdio | MCP specification: stdio transport | https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio | spec
+M-http | MCP specification: Streamable HTTP | https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http | spec
+M-auth | MCP specification: Authorization | https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization | spec
+M-authsec | MCP specification: Authorization security considerations | https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations | spec
+M-reg | MCP specification: Client registration | https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/client-registration | spec
+M-asd | MCP specification: Authorization server discovery | https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/authorization-server-discovery | spec
+M-tools | MCP specification: Tools | https://modelcontextprotocol.io/specification/2026-07-28/server/tools | spec
+M-res | MCP specification: Resources | https://modelcontextprotocol.io/specification/2026-07-28/server/resources | spec
+M-prom | MCP specification: Prompts | https://modelcontextprotocol.io/specification/2026-07-28/server/prompts | spec
+M-page | MCP specification: Pagination | https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/pagination | spec
+M-cache | MCP specification: Caching | https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/caching | spec
+M-comp | MCP specification: Completion | https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/completion | spec
+M-elic | MCP specification: Elicitation | https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation | spec
+M-samp | MCP specification: Sampling | https://modelcontextprotocol.io/specification/2026-07-28/client/sampling | spec
+M-dep | MCP specification: Deprecated features | https://modelcontextprotocol.io/specification/2026-07-28/deprecated | spec
+M-chg | MCP specification: Changelogs of every revision | https://modelcontextprotocol.io/specification/2026-07-28/changelog | spec
+M-sec | MCP docs: Security best practices | https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices | spec
+M-client | MCP docs: Client best practices | https://modelcontextprotocol.io/docs/develop/clients/client-best-practices | spec
+M-ext | MCP docs: Extensions overview | https://modelcontextprotocol.io/extensions/overview | spec
+M-tasks | MCP docs: Tasks extension | https://modelcontextprotocol.io/extensions/tasks/overview | spec
+M-apps | MCP docs: MCP Apps | https://modelcontextprotocol.io/extensions/apps/overview | spec
+M-skills | MCP docs: Skills over MCP | https://modelcontextprotocol.io/extensions/skills/overview | spec
+M-events | MCP docs: Events | https://modelcontextprotocol.io/extensions/events/overview | spec
+M-ema | MCP docs: Enterprise-managed authorization | https://modelcontextprotocol.io/extensions/auth/enterprise-managed-authorization | spec
+M-occ | MCP docs: OAuth client credentials | https://modelcontextprotocol.io/extensions/auth/oauth-client-credentials | spec
+M-rgy | MCP docs: The MCP Registry | https://modelcontextprotocol.io/registry/about | spec
+M-gov | MCP community: Governance | https://modelcontextprotocol.io/community/governance | gov
+M-life | MCP community: Feature lifecycle and deprecation | https://modelcontextprotocol.io/community/feature-lifecycle | gov
+M-tier | MCP community: SDK tiers | https://modelcontextprotocol.io/community/sdk-tiers | gov
+M-dp | MCP community: Design principles | https://modelcontextprotocol.io/community/design-principles | gov
+B-ga | MCP blog: The 2026-07-28 specification | https://blog.modelcontextprotocol.io/posts/2026-07-28/ | blog
+B-two | MCP blog: Two years of MCP builders (Nov 2026) | https://blog.modelcontextprotocol.io/posts/mcp-turns-two/ | blog
+B-one | MCP blog: One year of MCP (Nov 2025) | https://blog.modelcontextprotocol.io/posts/2025-11-25-first-mcp-anniversary/ | blog
+B-aaif | MCP blog: MCP joins the Agentic AI Foundation (Dec 2025) | https://blog.modelcontextprotocol.io/posts/2025-12-09-mcp-joins-agentic-ai-foundation/ | blog
+B-road | MCP blog: The new MCP roadmap (Aug 2026) | https://blog.modelcontextprotocol.io/posts/mcp-roadmap/ | blog
+B-cyc | MCP blog: A more predictable release cycle (Nov 2026) | https://blog.modelcontextprotocol.io/posts/mcp-release-cycle/ | blog
+B-ann | MCP blog: Tool annotations as risk vocabulary (Mar 2026) | https://blog.modelcontextprotocol.io/posts/2026-03-16-tool-annotations/ | blog
+B-launch | Anthropic: Introducing the Model Context Protocol (Nov 2024) | https://www.anthropic.com/news/model-context-protocol | blog
+A-spec | A2A specification 1.0 | https://a2a-protocol.org/latest/specification/ | spec
+A-proto | A2A canonical data model (a2a.proto) | https://github.com/a2aproject/A2A/blob/main/specification/a2a.proto | spec
+A-what | A2A docs: What is A2A? | https://a2a-protocol.org/latest/topics/what-is-a2a/ | spec
+A-key | A2A docs: Key concepts | https://a2a-protocol.org/latest/topics/key-concepts/ | spec
+A-life | A2A docs: Life of a task | https://a2a-protocol.org/latest/topics/life-of-a-task/ | spec
+A-async | A2A docs: Streaming and asynchronous operations | https://a2a-protocol.org/latest/topics/streaming-and-async/ | spec
+A-disc | A2A docs: Agent discovery | https://a2a-protocol.org/latest/topics/agent-discovery/ | spec
+A-ent | A2A docs: Enterprise-ready features | https://a2a-protocol.org/latest/topics/enterprise-ready/ | spec
+A-mcp | A2A docs: A2A and MCP | https://a2a-protocol.org/latest/topics/a2a-and-mcp/ | spec
+A-ext | A2A docs: Extensions | https://a2a-protocol.org/latest/topics/extensions/ | spec
+A-extl | A2A docs: Extensions list | https://a2a-protocol.org/latest/topics/extensions-list/ | spec
+A-ten | A2A docs: Multi-tenancy | https://a2a-protocol.org/latest/topics/multi-tenancy/ | spec
+A-cpb | A2A docs: Custom protocol bindings | https://a2a-protocol.org/latest/topics/custom-protocol-bindings/ | spec
+A-new | A2A docs: What's new in v1.0 | https://a2a-protocol.org/latest/whats-new-v1/ | spec
+A-gov | A2A governance | https://github.com/a2aproject/A2A/blob/main/GOVERNANCE.md | gov
+A-one | A2A blog: Announcing 1.0 (Mar 2026) | https://a2a-protocol.org/latest/blog/ | blog
+A-aaif | A2A blog: A2A joins the AAIF (Aug 2026) | https://a2a-protocol.org/latest/blog/ | blog
+A-road | A2A roadmap | https://a2a-protocol.org/latest/roadmap/ | gov
+G-a2a | Google: Announcing the Agent2Agent Protocol (Apr 2025) | https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability/ | blog
+L-a2a | Linux Foundation: Launch of the Agent2Agent project (Jun 2025) | https://www.linuxfoundation.org/press/linux-foundation-launches-the-agent2agent-protocol-project-to-enable-secure-intelligent-communication-between-ai-agents | blog
+L-acp | LF AI & Data: ACP joins forces with A2A (Aug 2025) | https://lfaidata.foundation/?p=7689 | blog
+L-aaif | Linux Foundation: Four new AAIF projects (Oct 2026) | https://linuxfoundation.org/press/agentic-ai-foundation-announces-four-new-projects-agent-skills-open-responses-openenv-and-opensandbox | blog
+R-inv | Invariant Labs: MCP tool poisoning (Apr 2025) | https://invariantlabs.ai/blog/mcp-security-notification | research
+R-tri | Simon Willison: The lethal trifecta (Jun 2025) | https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/ | research
+R-lat | Latent Space: The creators of MCP (podcast, Apr 2025) | https://www.latent.space/p/mcp | talk
+T-orig | Video: MCP origins and requests for startups (AI Engineer World's Fair 2025) | https://ai.engineer/talks/x-8pBqWiTzk-mcp-origins-requests-startups | talk
+T-tor | Slides: MCP Dev Summit Toronto schedule (Oct 2026) | https://events.linuxfoundation.org/mcp-dev-summit-toronto/program/schedule/ | talk
+T-ams | Slides: AGNTCon + MCPCon Europe session index (Sep 2026) | https://www.radixia.ai/labs/agntcon-eu-2026/sessions/ | talk
+T-sha | Slides with transcripts: AGNTCon + MCPCon Shanghai (2026) | https://github.com/lzpsqzr/agntcon-mcpcon-shanghai-2026-replay | talk
+T-day2 | Report: AGNTCon + MCPCon Europe, day two (Sep 2026) | https://lucaberton.com/blog/agntcon-mcpcon-europe-day2-2026/ | talk

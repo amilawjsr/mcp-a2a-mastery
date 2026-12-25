@@ -1,0 +1,284 @@
+@ signal | 1 | The Signal Office | What does one message look like, and why must it stand alone? | mcp | tower
+story: Up a spiral stair is the Signal Office, where clerks forget everything between letters. They are not careless. It is the rule. So every letter must carry its own name tag, rulebook edition and list of abilities.
+sum: MCP messages use JSON-RPC. Since July 2026 each request stands alone: it carries its version and abilities, and the server remembers nothing between requests. Anything that must last gets a visible handle.
+
+# jsonrpc | JSON-RPC 2.0 | JSON-RPC
+spot: the pigeonhole desk
+def: A small, simple standard for asking another program to do something, by sending a named request as JSON text and getting a matching reply.
+why: Both protocols needed a plain message style that any programming language could handle, rather than inventing a new one.
+mem: A clerk with a hundred pigeonholes staples a numbered ticket to every letter. When number 7 comes back, a pigeon wearing a "7" jersey lands on his head.
+cmp: It is like a numbered cloakroom ticket: you match the coat to the number.
+ex: {"jsonrpc":"2.0","id":7,"method":"tools/list"} asks for the list of tools.
+ex: The reply carries "id":7 too, so the asker knows which question it answers.
+ex: A2A offers it as one of its three standard ways to talk.
+org: It is an older general standard. The Language Server Protocol already used it, and MCP followed.
+dia: parts | A request
+> jsonrpc: "2.0" | Which edition of the message rules is used.
+> id: 7 | A number or text that the reply will repeat.
+> method: "tools/call" | The name of what is being asked for.
+> params: {…} | The details needed to do it.
+t: Every MCP message is a JSON-RPC 2.0 message written in UTF-8 text.
+t: A JSON-RPC reply repeats the id of its request.
+t: In MCP, a JSON-RPC request id may be text or a whole number, but never null.
+t: The method field in JSON-RPC names the action being asked for.
+t: JSON-RPC does not say how messages travel, so many transports can carry it.
+f: JSON-RPC was invented for MCP. >> It is an older general standard that MCP adopted.
+f: In JSON-RPC, replies must arrive in the same order as the requests. >> The id does the matching, so order does not matter.
+f: MCP allows a JSON-RPC request to have a null id. >> MCP forbids null ids.
+f: JSON-RPC messages are binary data. >> They are readable JSON text.
+sc: Three answers arrive out of order, yet each is matched to its question by a number.
+sc: A message is plain text with a "method", some "params" and a version marked "2.0".
+link: messagetypes, layers, bindings, lsp
+not: messagetypes
+src: M-base, A-spec
+pic: clerk, pigeon, ticket
+
+# messagetypes | The four message types | message types
+spot: the four letter trays
+def: The only shapes an MCP message can take: a request, a result, an error, or a notification.
+why: A small fixed set of shapes means every program knows at a glance whether to answer, celebrate, recover or just take note.
+mem: Four trays: one wears a question mark hat, one a crown, one is on fire, and one just whispers and needs no reply.
+cmp: It is like the post: a question, an answer, a "return to sender", and a leaflet.
+ex: A request: tools/call with id 12.
+ex: An error: code -32602, "Unknown tool".
+ex: A notification: "the list of tools has changed", with no id at all.
+org: These come from JSON-RPC. MCP adds the rule that every result must say what kind of result it is.
+dia: grid | The four shapes
+> Request | Has an id and a method. It expects an answer.
+> Result | The answer when things went well. It repeats the id.
+> Error | The answer when things failed. It has a code and a message.
+> Notification | News with no id. Nobody replies.
+t: An MCP notification has no id and gets no reply.
+t: An MCP error carries a whole-number code and a message.
+t: Since the 2026-07-28 revision, every MCP result must include a resultType field.
+t: A resultType of "complete" means the request is finished.
+t: A result without a resultType comes from an older server and is read as complete.
+f: Every MCP message must be answered. >> Notifications are never answered.
+f: An MCP notification carries an id so it can be tracked. >> A notification has no id. That is how you can tell it apart.
+f: A resultType of "input_required" means the request failed. >> It means the server needs more input before it can finish.
+f: MCP error codes are words such as "NOT_FOUND". >> They are whole numbers, with a message beside them.
+sc: You sort arriving messages into trays by checking for an id, a method, a result or an error code.
+sc: A message says "the tool list changed", has no id, and expects no answer.
+mc: A message arrives with a method but no id. What should the receiver do? >> Act on it if useful, and send no reply >> Reply with an error ;; Reply with an empty result ;; Ask the sender for an id >> No id means it is a notification, and those get no reply.
+link: jsonrpc, errors, mrtr
+not: jsonrpc
+src: M-base
+pic: letter, candle, bell
+
+# stateless | Stateless requests | stateless, statelessness
+spot: the forgetful clerks
+def: The rule that each request must carry everything needed to handle it, so the server relies on no memory of earlier ones.
+why: Remembering each caller tied that caller to one machine. When requests stand alone, any copy of a server can answer any of them.
+mem: A room of cheerful clerks is hit on the head with a rubber fish after every letter. It works perfectly, because every letter explains itself in full.
+cmp: It is like a well-written form: any clerk at any desk can process it.
+ex: Request 1 lands on machine A and request 2 on machine B. Both succeed.
+ex: A server scales from 2 to 200 copies behind an ordinary load balancer, which is a device that spreads requests around.
+ex: A server restarts in the middle of the day and the next request works as if nothing happened.
+org: Work began with a proposal in June 2025. It became the highlight of the 2026-07-28 revision, the largest change since launch.
+dia: vs | Before (with sessions) | Now (stateless)
+> Opening | A handshake first | No handshake
+> Identity | A session id header | Details in each request
+> Scaling | Stick to one machine | Any machine will do
+> After a restart | Session lost | Nothing to lose
+t: Since the 2026-07-28 revision, MCP has no protocol-level sessions.
+t: In stateless MCP, any copy of a server can answer any request.
+t: In stateless MCP, a server must not assume things from earlier requests on the same connection.
+t: Stateless MCP removed the initialize handshake and the Mcp-Session-Id header.
+t: A stateless protocol still allows an app to keep state, by using visible handles.
+f: Stateless MCP means a server can never store any data. >> It can keep data. It must refer to it through an explicit handle, not a hidden session.
+f: Stateless MCP still begins with an initialize handshake. >> That handshake was removed in the 2026-07-28 revision.
+f: Stateless MCP removed streaming completely. >> A reply can still be streamed. What went away is the hidden session.
+f: Statelessness makes each request smaller. >> Each request is a little bigger, because it carries its own details.
+sc: Two requests from one user land on two different machines, and both work without any shared memory.
+sc: A server farm sits behind a plain load balancer with no rule to keep users on the same machine.
+mc: What must a caller do because the server remembers nothing between requests? >> Send the version and its abilities with every request >> Keep one connection open for ever ;; Repeat the whole chat history each time ;; Register for a session id >> Each request carries the details needed to handle it.
+link: meta, handles, eras, sessions
+not: sessions, meta
+src: M-base, B-ga, B-two
+pic: clerk, fish, letter
+
+# meta | Request metadata (_meta) | _meta, metadata
+spot: the luggage tags
+def: A labelled pocket in each message for facts about the message itself, such as the protocol version and what the caller supports.
+why: With no handshake to remember, those facts have to ride along with each request.
+mem: Every suitcase wears a tag so big that it drags behind like a bridal veil. It lists the suitcase's rulebook, talents and star sign.
+cmp: It is like the address label on a parcel: not the gift, but needed to handle it.
+ex: "io.modelcontextprotocol/protocolVersion": "2026-07-28" says which rules the request follows.
+ex: "io.modelcontextprotocol/clientCapabilities": {"elicitation": {}} says the app can ask the user questions.
+ex: A tracing label called traceparent lets engineers follow one request across many systems.
+org: The pocket existed earlier for extras. The 2026-07-28 revision gave it the central job of carrying version and capabilities.
+dia: parts | _meta in a request
+> protocolVersion | Required. The rulebook edition in use.
+> clientCapabilities | Required. What the caller can do.
+> clientInfo | Advised. The app's name and version.
+> progressToken | Optional. Asks for progress news.
+> traceparent | Optional. Links the request to a trace.
+t: Every MCP request must state its protocol version in _meta.
+t: Every MCP request must list the client's capabilities in _meta.
+t: The client's name and version in _meta are self-reported, so they must not be used for security.
+t: A request that lacks required _meta fields gets error -32602.
+t: Key names in _meta that start with the io.modelcontextprotocol prefix are reserved.
+f: The client name in _meta proves who is calling. >> It is self-reported. Anyone can write anything there.
+f: The version is sent once in _meta and then remembered. >> It must be in every request.
+f: _meta holds the tool's arguments. >> Arguments sit in params. _meta describes the request itself.
+f: The clientInfo field in _meta is required. >> It is advised, not required. Version and capabilities are required.
+sc: Each message carries a side pocket naming its rulebook edition and what the sender can handle.
+sc: A server rejects a call with -32602 because the version label was missing from its side pocket.
+link: stateless, capabilities, versionneg
+not: stateless
+src: M-base
+pic: chest, scroll, parrot
+
+# capabilities | Capabilities | capability
+spot: the talent board
+def: Each side's declared list of optional features it supports, such as tools, or asking the user questions.
+why: Not every app and server can do everything. Declaring first avoids asking for something the other side cannot do.
+mem: A chalkboard of talents: "juggles", "sings", "asks questions". A seal is thrown out for juggling without having ticked the box.
+cmp: It is like a menu: you may only order what is printed on it.
+ex: An app declares "elicitation", so a server may ask its user a question.
+ex: A server declares "tools" with "listChanged", so an app may ask to hear when tools change.
+ex: A server needs a feature the app never declared, and answers with error -32021.
+org: MCP inherited the idea of declaring abilities from the Language Server Protocol. The place where it is declared moved from the handshake to every request.
+dia: seq | Client, Server
+> Client>Server | I support: elicitation | The client lists its abilities in the request.
+> Server>Server | check the list | The server looks before asking for anything extra.
+> Server>Client | may I ask a question? | It uses only features the client declared.
+t: An MCP client declares its capabilities in every request.
+t: An MCP server declares its capabilities in its server/discover reply.
+t: A server must not rely on a client capability that was not declared.
+t: Error -32021 means the request needed a client capability that was missing.
+t: Extensions are declared inside the capabilities object too.
+f: Capabilities are passwords that unlock features. >> They are statements of support. Permission is a separate matter.
+f: If a client leaves out a capability, the server should assume it exists. >> Undeclared means unsupported.
+f: Only servers declare capabilities. >> Both sides do.
+f: Client capabilities are declared once and kept for the day. >> They are sent with each request.
+sc: A server wants to ask the user a question, but first checks whether the app said it can do that.
+sc: A call fails with -32021 because the app never said it supports a needed feature.
+link: meta, discover, extensions
+src: M-base, M-disc
+pic: seal, scroll, hook
+
+# discover | server/discover | discover, discovery call
+spot: the enquiry hatch
+def: A request that asks a server which protocol versions and features it supports, and how it is meant to be used.
+why: With the opening handshake gone, an app needs an optional way to learn about a server before using it.
+mem: You ring a hatch. A penguin pops out, recites the building's rules, talents and opening hours in one breath, and slams the hatch shut.
+cmp: It is like the information board at a museum's entrance: useful, but you may walk straight in.
+ex: An app calls it once and stores the answer for the hour the server allows.
+ex: An app skips it, sends tools/list straight away, and it works.
+ex: An app uses it as a test to see whether a server speaks the newer rules at all.
+org: It arrived with the 2026-07-28 revision, as part of the change that removed the initialize handshake.
+dia: seq | Client, Server
+> Client>Server | server/discover | The client asks what the server offers.
+> Server>Client | versions, features | The server lists supported versions and capabilities.
+> Client>Client | store until stale | The client may keep the answer for the time allowed.
+> Client>Server | tools/list | It then asks for what it needs.
+t: Every MCP server must implement server/discover.
+t: Calling server/discover is optional for the client.
+t: The server/discover reply lists supported versions and capabilities.
+t: The server/discover reply may include instructions on how to use the server.
+t: The server/discover reply carries caching hints.
+f: A client must call server/discover before anything else. >> It is optional. Any request can come first.
+f: Servers may choose not to support server/discover. >> Servers must implement it. Calling it is what is optional.
+f: server/discover opens a session. >> It opens nothing. It is an ordinary request with an ordinary reply.
+f: server/discover returns the full list of tools. >> It says whether tools exist. The list itself comes from tools/list.
+sc: Before using a new service, an app asks one question and learns its versions, features and usage notes.
+sc: An app wants to know whether a server speaks the newer rules, so it sends one optional probing request.
+link: capabilities, versionneg, caching, card
+src: M-disc, M-base
+pic: penguin, bell, scroll
+
+# versionneg | Version agreement | version negotiation, protocol version
+spot: the edition stamp
+def: How the two sides settle on one edition of the MCP rules: the caller names one, and the server accepts it or lists those it supports.
+why: Rules change over time. Both sides must be reading the same edition or messages will be misunderstood.
+mem: A clerk checks the date tattooed on a fish. Wrong date? He slaps it back with a list of the fish he does accept.
+cmp: It is like agreeing which edition of a board game's rules you are playing.
+ex: An app asks with 2026-07-28 and the server simply answers.
+ex: A server refuses with -32022 and says it supports only 2025-11-25.
+ex: The app picks an edition that both know and tries again.
+org: MCP names its editions by date: 2024-11-05, 2025-03-26, 2025-06-18, 2025-11-25 and 2026-07-28.
+dia: seq | Client, Server
+> Client>Server | using 2026-07-28 | The client names its edition in the request.
+> Server>Client | -32022 not supported | The server refuses and lists what it knows.
+> Client>Client | pick a shared one | The client chooses an edition both sides know.
+> Client>Server | retry | It sends the request again.
+> Server>Client | result | Now the server answers.
+t: MCP versions are written as dates, such as 2026-07-28.
+t: An MCP version date marks the last day a breaking change was made.
+t: Error -32022 means the server does not support the requested protocol version.
+t: Error -32022 comes with a list of the versions the server does support.
+t: The protocol version is stated in every MCP request.
+f: MCP versions are numbered 1.0, 2.0 and so on. >> MCP uses dates. A2A uses numbers such as 1.0.
+f: A version mismatch ends the conversation for good. >> The error lists supported versions, so the client can retry.
+f: The server picks the version and the client must obey. >> The client names one, and the server accepts it or lists its own.
+f: Every small wording fix creates a new MCP version. >> The date changes only for changes that would break older programs.
+sc: A request is refused with -32022 and a short list of dates. The app picks one and tries again.
+sc: Two programs find that they were built from different editions of the rulebook, and settle on one.
+link: meta, discover, eras, a2aversion
+not: eras
+src: M-ver, M-base
+pic: fish, stamp, clerk
+
+# handles | Explicit handles | handle, handles
+spot: the cloakroom
+def: A name for stored work that a server gives out in a result, and that is passed back as an ordinary argument in later calls.
+why: Some jobs need memory, such as a shopping basket. A visible name lets that memory work without a hidden session.
+mem: You hand your coat to an octopus and get a glowing shell with a number. Lose the shell and the octopus sells your coat to a seal.
+cmp: It is like a cloakroom ticket: it names your coat, but it does not prove who you are.
+ex: create_basket returns basket_id "bk_9f2…". The model then calls add_item with that basket_id.
+ex: A database tool returns a cursor name that the next call passes back.
+ex: After an hour the basket expires, and the next call gets a clear tool error.
+org: The release notes say this worked better than hidden session state, because the model can see the name and pass it between tools.
+dia: seq | Model, Server
+> Model>Server | create_basket | The model asks for something that must last.
+> Server>Model | basket_id: bk_9f2 | The server stores it and returns a name.
+> Model>Server | add_item(bk_9f2, tea) | The model passes the name back.
+> Server>Server | check owner | The server checks the name belongs to this caller.
+> Server>Model | 1 item | The work continues, on any machine.
+t: A handle is passed back as an ordinary tool argument.
+t: The model can see a handle and carry it from one tool to another.
+t: Holding a handle must not count as proof of identity.
+t: A handle should be hard to guess and should expire.
+t: Servers should tie each handle to the signed-in user.
+f: Handles are hidden from the model. >> The model sees them, which is why it can pass them along.
+f: Anyone who holds a handle should be trusted. >> A handle is a name, not a permission. The server must check who is asking.
+f: Handles are a new message type in the protocol. >> They are ordinary values in results and arguments.
+f: Simple counting numbers make good handles. >> They are easy to guess. Use long random values.
+sc: A tool returns "draft_7c1e…", and the model passes that value into the next three calls.
+sc: A shopping basket survives across separate calls, though the server keeps no session.
+mc: Why should a server check who owns a handle, even when the handle is correct? >> Because having the name does not prove who is asking >> Because handles change on every call ;; Because the model cannot read them ;; Because handles are always shared publicly >> A stolen or guessed handle would otherwise open someone else's data.
+link: stateless, hijack, taskext
+not: hijack
+src: M-base, B-ga, M-sec
+pic: octopus, ticket, hook
+
+# errors | Two kinds of error | protocol error, tool execution error
+spot: the red and yellow lamps
+def: MCP's split between "the request itself was wrong" and "the tool ran, but could not do the job".
+why: A malformed request is for programmers to fix. A failed job is something the model can read and try to put right.
+mem: A red lamp screams at the engineers in the attic. A yellow lamp leans down and whispers to the captain, "Try a date in the future, love."
+cmp: It is like a shop: "we have no such department" versus "that shirt is sold out in your size".
+ex: Calling a tool that does not exist gives protocol error -32602.
+ex: A booking tool answers with isError true: "The date must be in the future." The model fixes the date.
+ex: A weather service is down, so the tool returns isError true and the model tells you.
+org: The November 2025 revision made it clear that bad input values should be reported the second way, so models can correct themselves.
+dia: gate
+> Is the message badly formed? | Protocol error: a code such as -32600.
+> Is the tool name unknown? | Protocol error -32602.
+> Did the tool run and fail? | A normal result marked isError: true.
+> else | A normal result.
+t: A tool execution error is returned as a normal result with isError set to true.
+t: Tool execution errors should be shown to the model so it can correct itself.
+t: Calling an unknown tool gives protocol error -32602.
+t: Bad argument values should be reported as tool execution errors.
+t: Protocol errors use JSON-RPC error codes.
+f: A failed tool always returns a JSON-RPC error code. >> A tool that ran and failed returns a normal result with isError true.
+f: Tool execution errors should be hidden from the model. >> They should be given to the model, because it can often fix the problem.
+f: isError true means the server has crashed. >> It means this call did not succeed. The server is working.
+f: An unknown tool name is a tool execution error. >> No tool ran, so it is a protocol error.
+sc: A tool replies, "The date must be in the future." The model changes the date and succeeds.
+sc: A team argues whether a problem should light the engineers' lamp or be handed to the model to fix.
+link: messagetypes, toolresult, a2aerrors
+src: M-tools, M-base
+pic: lamp, candle, captain

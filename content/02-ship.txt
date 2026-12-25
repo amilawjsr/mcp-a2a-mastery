@@ -1,0 +1,216 @@
+@ ship | 1 | The Flagship | Who is who when an AI app reaches for a tool? | mcp | ship
+story: The fog thins and you board the Flagship. The captain finally has a crew. Little rowing boats hang along the side, each one tied to a single warehouse on shore, and no boat ever visits two.
+sum: MCP has three roles. The host is the AI app in charge. Inside it, one client is made for each server. Servers offer tools and data. Keeping these roles apart keeps servers simple and stops them from spying on each other.
+
+# host | The host | host, hosts
+spot: the ship's bridge
+def: The AI application the person uses. It runs the model, manages the connections, and enforces consent and safety rules.
+why: Someone has to be in charge. One place must hold the whole conversation and decide what each connected service may see or do.
+mem: On the bridge a captain with six arms steers, stamps permission slips and slaps the hand of any warehouse that reaches for the diary.
+cmp: It is like the head chef: it takes the order, sends jobs to stations and checks every plate.
+ex: Claude Desktop, launching a file server on your laptop and showing you what it wants to do.
+ex: Visual Studio Code, creating one connection for error tracking and another for local files.
+ex: A company's own support assistant that connects to its ticket system.
+org: The specification calls it the container and coordinator. It is the role that carries most of the hard work, so that servers can stay simple.
+dia: hub | Host
+> The model | It passes context to the model and reads its requests.
+> Clients | It creates and manages one for each server.
+> Consent | It asks the user before data is shared or tools run.
+> Security rules | It enforces policy between servers.
+> Full conversation | It keeps the whole history to itself.
+> The person | It is the app the user actually sees.
+t: The host creates and manages the clients.
+t: The host holds the full conversation and gives servers only what they need.
+t: The host is responsible for getting the user's consent.
+t: One host can run many clients at the same time.
+t: The host brings together context gathered from several servers.
+f: The host is a remote computer that stores tools. >> The host is the AI app itself. Tools live on servers.
+f: Each host can connect to only one server. >> It can connect to many, using one client for each.
+f: The host sends every server the full conversation. >> The full history stays with the host. A server gets only what it needs.
+f: Consent is handled by each server, not by the host. >> The host is the one that asks the user and enforces the answer.
+sc: You open a chat app. It asks, "Allow this server to read your files?" before anything happens.
+sc: One program holds the whole chat history and decides which snippet each connected service may see.
+mc: A desktop chat app connects to a mail server and a files server. Which part is the host? >> The desktop chat app >> The mail server ;; The files server ;; The link to the mail server >> The host is the AI application that runs the show.
+link: client, server, isolation, consent
+src: M-arch, M-learn
+pic: captain, stamp, ship
+
+# client | The client | client, clients
+spot: the rowing boats
+def: A connector inside the AI app that looks after the link to exactly one server.
+why: Giving each server its own connector keeps the links separate, so trouble or snooping on one cannot leak into another.
+mem: A row of identical rowing boats, each chained by the nose to a single warehouse. One boat tries to flirt with a second warehouse and is instantly swallowed by a whale.
+cmp: It is like a personal translator hired for one meeting with one partner.
+ex: An editor connects to three servers, so it holds three of these connectors inside.
+ex: One connector speaks to a local file server while its neighbour speaks to a remote calendar.
+ex: When a server is removed, only its own connector goes away.
+org: The one-to-one pairing is a deliberate rule of MCP's design, so that a server never shares a link with another server.
+dia: hub | The app
+> Boat A > files | One connector for the file server.
+> Boat B > calendar | One connector for the calendar server.
+> Boat C > errors | One connector for the error tracker.
+> Boat D > database | One connector for the database.
+t: Each MCP client is paired with exactly one server.
+t: MCP clients live inside the host application.
+t: An app connected to four servers has four MCP clients.
+t: The MCP client carries messages both ways and declares which features it supports.
+t: In MCP, every exchange is started by the client side.
+f: One MCP client can serve several servers at once. >> Each client is tied to one server. More servers mean more clients.
+f: The MCP client is the person using the app. >> It is a software part inside the host.
+f: An MCP client can run only on the same machine as its server. >> The server may be local or remote.
+f: The MCP client decides the app's safety policy. >> The host sets and enforces policy. The client looks after one link.
+sc: An app is joined to five servers, and inside it sit five identical connectors, one each.
+sc: A software part passes messages for a single server and knows nothing of the others.
+mc: An app connects to 3 local servers and 2 remote ones. How many MCP clients does it create? >> 5 >> 1 ;; 2 ;; 3 >> One client is made for each server, local or remote.
+link: host, server, isolation
+src: M-arch, M-learn
+pic: boat, anchor, whale
+
+# server | The server | server, servers
+spot: the warehouse doors
+def: A program that offers tools, data or prompt templates to AI apps through MCP.
+why: It wraps one service in the shared language, so that every app speaking that language can use it.
+mem: A small warehouse with a huge smiling door. Knock and it lists its three tricks, does one perfectly, and has no idea who you are.
+cmp: It is like a specialist shop: it does one thing well and does not follow you home.
+ex: A file server that reads and writes in folders you allow.
+ex: The Sentry server, which runs on Sentry's own platform and offers error reports.
+ex: A weather server with a single tool called get_weather.
+org: At launch Anthropic shared ready-made ones for Google Drive, Slack, GitHub, Git, Postgres and Puppeteer. By November 2026 the SDKs had passed five billion downloads.
+dia: hub | Server
+> Tools | Actions the model can choose.
+> Resources | Data the app can read.
+> Prompts | Templates the user can pick.
+> Its own service | It talks to the real database, API or files.
+t: An MCP server can run on your own machine or far away.
+t: An MCP server can offer tools, resources and prompts, in any mix.
+t: An MCP server should be focused, doing a well-defined job.
+t: An MCP server must not be able to read the whole conversation.
+t: The word "server" in MCP means the program that supplies context, wherever it runs.
+f: An MCP server is always a machine in a data centre. >> It is a program. It may run on your own laptop.
+f: An MCP server must contain a language model. >> It needs none. It offers tools and data to the app that has the model.
+f: An MCP server must offer tools, resources and prompts together. >> It may offer any of them, even just one.
+f: An MCP server can see what other servers are doing. >> Servers are kept apart. Any crossing goes through the host.
+sc: A small program on your laptop offers "search my notes" to any AI app that asks.
+sc: A company wraps its stock system so AI apps can look up parts through the shared standard.
+link: host, client, localremote, tool
+src: M-arch, M-servers, B-launch
+pic: warehouse, robot, key
+
+# isolation | Isolation between servers | isolation
+spot: the sealed bulkheads
+def: The rule that a server must not see the whole conversation, nor look into other servers.
+why: You may connect a trusted bank service and an unknown joke service at once. The second must learn nothing about the first.
+mem: Warehouses stand in giant glass jars. A nosy clown presses his face to the glass of the bank's jar and hears only the sea.
+cmp: It is like separate doctors who each see only the notes you choose to share.
+ex: A weather server gets the city "Lima", not the private chat that led to the question.
+ex: A joke server cannot list the tools of your payroll server.
+ex: To use a value from server A in server B, the app itself carries it across.
+org: It is one of the four design principles in MCP's architecture document, next to easy building, easy combining and step-by-step growth.
+dia: vs | Server receives | Server does not receive
+> Chat | Only the needed values | The whole history
+> Other servers | Nothing | Their tools or data
+> Crossing over | Only through the host | Direct links
+t: Isolation means each server receives only the context it needs.
+t: Under isolation, any interaction between servers passes through the host.
+t: Isolation is one of MCP's stated architecture principles.
+t: Isolation limits the harm a badly behaved server can do.
+t: Isolation does not stop risky combinations, because one model can still use tools from several servers.
+f: Isolation means only one server can be connected at a time. >> Many can be connected. They simply cannot see each other.
+f: Isolation makes every server trustworthy. >> It limits what a server sees. It does not prove the server is honest.
+f: With isolation, servers share data directly over a private link. >> They share nothing directly. The host controls any crossing.
+f: Isolation removes all danger from mixing servers. >> One model may still read from one server and act through another.
+sc: A joke service connected beside your bank service learns nothing about it, not even that it exists.
+sc: A weather service gets a city name but never the long private chat that led to the request.
+link: host, client, trifecta, injection
+src: M-arch
+pic: bottle, mask, warehouse
+
+# localremote | Local and remote servers | local server, remote server
+spot: the two gangways
+def: The two places a server can run: on the same machine as the app, or on another machine across a network.
+why: Private files are best reached from your own machine, while shared company services belong online. MCP covers both with the same messages.
+mem: One gangway leads to a hamster working in the ship's own cupboard. The other stretches a thousand miles to an office tower full of hamsters.
+cmp: It is like cooking in your own kitchen versus ordering from a restaurant.
+ex: A file server started by a desktop app on your laptop is a near one.
+ex: A tracking service hosted by its vendor and used by thousands of apps is a far one.
+ex: A developer tests a server on a laptop, then hosts it online for the whole team.
+org: The first MCP release was mostly used on one machine. Proper support for servers across the web, with sign-in rules, came with the March 2025 revision.
+dia: vs | Local | Remote
+> Runs | On your machine | On another machine
+> Usual transport | stdio | Streamable HTTP
+> Serves | Usually one client | Usually many clients
+> Sign-in | Keys from its environment | OAuth is advised
+> Main risk | It runs with your powers | It is open to the network
+t: A local MCP server usually talks over stdio, and a remote one over Streamable HTTP.
+t: A local MCP server typically serves one client, while a remote one typically serves many.
+t: A local MCP server runs with the same powers as the app that started it.
+t: A remote MCP server should use the OAuth-based authorization rules if it protects data.
+t: Local and remote MCP servers exchange the same JSON-RPC messages.
+f: A local MCP server is always safer than a remote one. >> It runs on your machine with your powers, so a bad one can do great harm.
+f: Local and remote MCP servers use different message formats. >> The messages are the same. Only the transport differs.
+f: A remote MCP server can serve only one user. >> Remote servers typically serve many clients.
+f: A local MCP server needs an internet connection to talk to its app. >> It talks through the machine's own input and output streams.
+sc: Your editor starts a small helper program on your laptop and speaks to it through its input and output.
+sc: One service hosted online answers thousands of different apps at the same web address.
+link: server, stdio, http, localrisk
+not: stdio, http, server
+src: M-learn, M-sec
+pic: ship, bridge, warehouse
+
+# layers | The two layers | data layer, transport layer
+spot: the letter and the envelope rack
+def: MCP's split between what messages say and how they travel.
+why: Keeping the two apart means the same message works on a laptop pipe or across the web, and a new way to travel needs no new meanings.
+mem: A love letter is shoved into a bottle, then a pigeon, then a cannon. The letter still says exactly the same thing each time.
+cmp: It is like a letter and its envelope: the words stay the same, whichever post carries them.
+ex: A tools/call message is identical whether it goes through stdio or HTTP.
+ex: Sign-in belongs to the outer part, because it depends on how messages travel.
+ex: A team invents its own way to carry messages but keeps the JSON-RPC content unchanged.
+org: The docs name them the data layer and the transport layer, with data as the inner one.
+dia: stack | From outside to inside
+> Transport layer: the travel | Connections, message framing and sign-in.
+> Data layer: the meaning | JSON-RPC messages, discovery and versions.
+> Data layer: the features | Tools, resources, prompts and notifications.
+t: MCP's data layer defines the messages and what they mean.
+t: MCP's transport layer defines how messages are carried and how sign-in works.
+t: MCP's data layer is the inner layer and its transport layer is the outer one.
+t: The same data layer messages work over every MCP transport.
+t: Tools, resources and prompts belong to MCP's data layer.
+f: MCP's transport layer decides what a tool does. >> It only carries messages. Tools belong to the data layer.
+f: Changing the transport means rewriting every tool. >> The data layer stays the same over any transport.
+f: Authorization belongs to MCP's data layer. >> It belongs with the transport, because it depends on how messages travel.
+f: Each MCP transport has its own set of message types. >> All transports carry the same JSON-RPC messages.
+sc: A team moves its service from a laptop to the web. Every message stays the same; only the carrier changes.
+sc: An engineer sorts a design into "what we say" and "how it gets there".
+link: jsonrpc, stdio, http
+src: M-learn
+pic: letter, bottle, pigeon
+
+# mcpdesign | MCP's four design principles | design principles
+spot: the brass plaque
+def: Four aims for the protocol's shape: easy to build, easy to combine, unable to pry, and able to grow step by step.
+why: They explain odd-looking choices, such as why the app does the hard work and servers stay small.
+mem: A brass plaque shows a tiny brick, a chain of bricks, a brick wearing a blindfold and a brick growing legs. The last one runs away.
+cmp: They are like good toy bricks: simple to make, easy to join, and happy to be added to later.
+ex: A one-tool server can be written in a few lines, because the app handles the complicated parts.
+ex: A file server and a chart server work side by side without knowing each other.
+ex: An app that lacks a newer feature still works, because support is declared, not assumed.
+org: They come from the architecture page of the specification. A separate community list guides which changes are accepted.
+dia: grid | The four aims
+> Easy to build | Hosts take on the hard work, so servers stay simple.
+> Easy to combine | Focused servers work together smoothly.
+> No prying | Servers cannot read the whole chat or see each other.
+> Step-by-step growth | New features are added only when both sides support them.
+t: MCP aims to make servers very easy to build.
+t: MCP aims for servers that combine smoothly with one another.
+t: MCP lets features be added step by step as each side supports them.
+t: In MCP's design, the host carries most of the complicated work.
+f: MCP's design puts the hardest work in the server. >> The host carries it, so that servers stay simple.
+f: MCP's design expects every app to support every feature. >> Each side declares what it supports, and features can be added gradually.
+f: MCP's design wants servers to know about each other. >> Servers are kept apart and combined by the host.
+f: MCP's design favours one giant server that does everything. >> It favours focused servers that work well together.
+sc: A reviewer rejects a plan where servers must handle complicated coordination, saying that job belongs to the app.
+sc: A developer writes a tiny one-tool program and it works at once beside nine others.
+link: host, isolation, capabilities
+src: M-arch, M-dp
+pic: crate, crate, mask

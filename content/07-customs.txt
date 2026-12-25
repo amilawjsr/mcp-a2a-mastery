@@ -1,0 +1,291 @@
+@ customs | 2 | The Customs House | How does a server know you are allowed in? | mcp | arch
+story: Before you may enter the richest warehouse, a guard points you to the Customs House across the square. There you prove who you are and get a wristband that works at that one warehouse and nowhere else.
+sum: MCP servers on the web can protect themselves with OAuth 2.1. The server points to a trusted sign-in service. The app introduces itself, you approve, and the app gets a token made for that one server. Each strange-looking step closes a known hole.
+
+# oauthroles | Who does what in MCP sign-in | authorization roles, resource server, authorization server
+spot: the four badges
+def: The cast of MCP authorization: a person who approves, an app that asks, a sign-in service that issues tokens, and a server that checks them.
+why: Splitting "who checks your password" from "who holds your data" means a tool server never handles passwords.
+mem: Four actors on a tiny stage: one nods, one begs, one stamps, one checks. They swap hats, and at once everything is on fire.
+cmp: It is like a festival: the ticket office sells wristbands, and the gate only checks them.
+ex: You approve, your editor asks, the company sign-in service issues, and the ticket server checks.
+ex: One sign-in service serves ten different MCP servers.
+ex: A small server hands sign-in to an outside provider and only checks tokens.
+org: The March 2025 revision brought OAuth to MCP. In June 2025 servers were clearly classed as the "resource server" only, which let sign-in live elsewhere.
+dia: hub | Access token
+> You | The resource owner. You approve or refuse.
+> MCP client | The OAuth client. It asks for access.
+> Sign-in service | The authorization server. It checks you and issues tokens.
+> MCP server | The resource server. It checks each token.
+t: In MCP authorization, the MCP server acts as an OAuth resource server.
+t: In MCP authorization, the MCP client acts as an OAuth client.
+t: The authorization server is the one that issues access tokens.
+t: MCP authorization is based on OAuth 2.1.
+t: MCP authorization is optional, and it applies to the web transport.
+f: In MCP authorization, the MCP server checks your password. >> The sign-in service does that. The MCP server only checks tokens.
+f: MCP authorization applies to local stdio servers. >> Those should take credentials from their environment instead.
+f: Every MCP server must use OAuth. >> Authorization is optional.
+f: The authorization server and the MCP server must be the same program. >> They may be separate, and often are.
+sc: You draw four boxes: one approves, one asks, one issues and one checks.
+sc: A tool server never sees a password. It only checks tokens that another service issued.
+link: authflow, token, discchain
+not: token, authflow
+src: M-auth, M-chg
+pic: mask, stamp, key
+
+# authflow | The sign-in flow | authorization code flow, authorization flow
+spot: the wristband walk
+def: The full journey from "you may not enter" to a working token, passing through your browser for approval.
+why: It lets an app act for you without ever learning your password.
+mem: A guard says "401!" and fires you from a cannon to the Customs House. You sign, get a wristband, and the cannon fires you back.
+cmp: It is like valet parking: you hand over a limited key, not your house keys.
+ex: An editor opens your browser, you click Allow, and it returns with access to your issues.
+ex: You press Deny, and the app gets nothing.
+ex: The token runs out after an hour and the app quietly fetches a new one.
+org: It follows OAuth's authorization code flow, an older web standard, with extra protections required by MCP.
+dia: seq | App, MCP server, Sign-in, You
+> App>MCP server | tools/call | The app tries without a token.
+> MCP server>App | 401, look here | The server refuses and points to its information page.
+> App>Sign-in | what do you support? | The app reads the sign-in service's details.
+> Sign-in>You | allow this app? | Your browser opens and you approve.
+> Sign-in>App | one-time code | The app receives a short-lived code.
+> App>Sign-in | code + secret proof | It swaps the code for a token.
+> App>MCP server | call + token | Now the call is accepted.
+t: An MCP server that needs a token answers an unauthorised request with 401.
+t: In the MCP sign-in flow, the user approves access in a browser.
+t: In the MCP sign-in flow, the app swaps a one-time code for an access token.
+t: The MCP sign-in flow never shows the user's password to the app.
+t: After the MCP sign-in flow, the token is sent in the Authorization header.
+f: In the MCP sign-in flow, the user types their password into the AI app. >> They type it only on the sign-in service's own page.
+f: The MCP sign-in flow happens again on every request. >> It happens once. The token is then sent with each request.
+f: In the MCP sign-in flow, the token goes in the web address. >> It must go in the Authorization header, never in the address.
+f: In the MCP sign-in flow, the one-time code is itself the access token. >> The code is swapped for a token in a second step.
+sc: An app gets a 401, opens your browser, you press Allow, and the next call works.
+sc: You trace the whole path: refusal, look-up, approval, code, token, success.
+link: oauthroles, discchain, pkce, token
+not: oauthroles, discchain, pkce, token
+src: M-auth
+pic: ticket, captain, trumpet
+
+# discchain | Finding the sign-in service | protected resource metadata, metadata discovery
+spot: the signposts
+def: A trail of standard web documents that leads an app from a locked server to the right place to sign in.
+why: An app may meet a server it has never seen. It needs a reliable way to learn where to sign in, with nothing set up by hand.
+mem: Signposts with pointing fingers. The first pokes you in the eye and says "Next post!" The last one is a door holding a menu.
+cmp: It is like a locked office with a note: "Get your pass at Reception, building B."
+ex: The 401 reply names the address of the server's information document.
+ex: That document lists the sign-in service that the server trusts.
+ex: The sign-in service's own document lists its pages and abilities.
+org: The first document follows RFC 9728 and became required in June 2025. The second follows RFC 8414 or OpenID Connect Discovery.
+dia: flow | The trail
+> 401 from the server | It says where the first document is.
+> Protected resource metadata | It names the sign-in service to use.
+> Sign-in service metadata | It lists pages, abilities and supported protections.
+> Start signing in | The app now knows everything it needs.
+t: MCP servers must publish protected resource metadata, which follows RFC 9728.
+t: Protected resource metadata names the authorization servers that a server trusts.
+t: The WWW-Authenticate header on a 401 can point to the protected resource metadata.
+t: Authorization server metadata follows RFC 8414 or OpenID Connect Discovery.
+t: The protected resource metadata can be found at a well-known address on the server.
+f: The user must type in the address of the sign-in service. >> The app finds it by following standard documents.
+f: Protected resource metadata contains the user's token. >> It is public information about where to sign in.
+f: Every MCP server uses the same central sign-in service. >> Each server names the ones it trusts.
+f: The app should guess the sign-in page from the server's name. >> It should follow the published documents.
+sc: An app meets an unknown locked server and, from two public documents, works out where to sign in.
+sc: A 401 reply points to a page, and that page points to the service that issues tokens.
+link: authflow, oauthroles, ssrf
+not: authflow
+src: M-asd, M-auth
+pic: map, lantern, card
+
+# cimd | How an app introduces itself | client registration, CIMD, Client ID Metadata Document, DCR
+spot: the calling-card tray
+def: The ways an unknown app can identify itself to a sign-in service. The favoured one is a web address that describes the app.
+why: There are countless apps and countless servers. Signing each app up with each service by hand would never end.
+mem: You hand over a card that is really a tiny window. Look through it and you see the app's own house, with its name on the door.
+cmp: It is like showing your official website as your ID, instead of filling in a form at each desk.
+ex: The client id is https://app.example/client.json, and that file lists the app's name and return addresses.
+ex: A company app is registered in advance with its own sign-in service.
+ex: An older service lets the app register itself on the spot.
+org: Self-registration came first, in March 2025. The web address method arrived in November 2025, and self-registration was deprecated in July 2026.
+dia: gate
+> Is the app already registered? | Use that id.
+> Does the service accept web-address ids? | Use the app's own address (CIMD).
+> Does it allow self-registration? | Use that. It is deprecated.
+> else | Ask the user for an id.
+t: A Client ID Metadata Document is a web page that describes an app, and its address is the app's id.
+t: A Client ID Metadata Document must be served over HTTPS.
+t: Dynamic Client Registration is deprecated in the 2026-07-28 revision.
+t: If an app is already registered with the sign-in service, that id is used first.
+t: A Client ID Metadata Document lists the addresses that users may be sent back to.
+f: A Client ID Metadata Document contains the app's secret password. >> It is public. It lists the name and return addresses.
+f: Dynamic Client Registration is the recommended choice for new apps. >> It is deprecated. The web-address method is preferred.
+f: Every app must be registered by hand with every sign-in service. >> The web-address method exists to avoid that.
+f: A Client ID Metadata Document describes the user. >> It describes the app.
+sc: An app's id is "https://editor.example/id.json". The sign-in service opens it to learn the app's name.
+sc: A sign-in service has never seen this app before, yet it can show its name after reading one public file.
+link: authflow, pkce, confused, ssrf
+not: authflow
+src: M-reg, B-one, B-ga
+pic: card, house, stamp
+
+# pkce | PKCE | PKCE
+spot: the torn ticket
+def: A protection where the app proves that the one swapping a sign-in code is the same one that started the sign-in.
+why: The one-time code passes through the browser, where another program might snatch it. Alone, the stolen code must be useless.
+mem: You tear a ticket in half and swallow your half. To claim the prize, you must cough up the matching half in front of everyone.
+cmp: It is like a coat check that needs both the ticket and a secret word you chose on arrival.
+ex: The app sends a scrambled form of a secret first, then the secret itself later.
+ex: A thief grabs the code but lacks the secret, so the swap fails.
+ex: An app finds that a sign-in service does not support this and refuses to go on.
+org: It is said "pixy" and stands for Proof Key for Code Exchange (RFC 7636). It was first made for phone apps.
+dia: seq | App, Thief, Sign-in
+> App>App | make a secret | The app invents a random secret.
+> App>Sign-in | scrambled secret | It sends only a scrambled version at the start.
+> Sign-in>App | one-time code | The code comes back through the browser.
+> Thief>Sign-in | stolen code, no secret | A thief tries the code and is refused.
+> App>Sign-in | code + real secret | The app proves it began the flow.
+> Sign-in>App | token | The match is good, so the token is issued.
+t: MCP clients must use PKCE.
+t: MCP clients must refuse to continue if the sign-in service does not support PKCE.
+t: PKCE makes a stolen authorization code useless by itself.
+t: PKCE sends a scrambled secret first and the real secret later.
+t: MCP clients should use the S256 method of PKCE when they can.
+f: PKCE encrypts the access token. >> It proves that the code is used by the app that started the flow.
+f: PKCE replaces the user's password. >> The user still signs in as usual. PKCE protects the code.
+f: PKCE is optional for MCP clients. >> It is required.
+f: PKCE sends the real secret at the start. >> Only a scrambled form is sent first.
+sc: A thief copies a one-time code from the browser, but the swap fails because the secret is missing.
+sc: An app sends a scrambled value at the start and reveals the original only at the end.
+link: authflow, cimd
+not: authflow
+src: M-auth, M-authsec
+pic: ticket, mask, lock
+
+# audience | Tokens for one server only | audience, resource indicator, RFC 8707
+spot: the named wristband
+def: The rule that a token is issued for one named server, and that a server must refuse tokens made for anyone else.
+why: Otherwise a bad server could take the token you gave it and use it at your bank.
+mem: Your wristband screams the name of its warehouse. Try it next door and it shrieks "NOT HIM!" until the guards come.
+cmp: It is like a plane ticket: valid, but only for that flight.
+ex: The app asks for a token with resource=https://files.example/mcp.
+ex: The files server gets a token made for the mail server and refuses it with 401.
+ex: A bad server replays your token elsewhere and is turned away.
+org: The "resource" request value comes from RFC 8707. MCP made it required for clients in June 2025.
+dia: seq | App, Sign-in, Server A, Server B
+> App>Sign-in | token for Server A | The app names the server it wants to reach.
+> Sign-in>App | token marked A | The token is stamped with that name.
+> App>Server A | call + token | Server A sees its own name and accepts.
+> Server A>Server B | replay the token | A dishonest server tries it elsewhere.
+> Server B>Server A | 401 refused | Server B sees the wrong name.
+t: MCP clients must name the target server with the resource parameter when asking for a token.
+t: MCP servers must check that a token was issued for them.
+t: A token made for one MCP server must be refused by another.
+t: The resource parameter comes from RFC 8707.
+t: MCP clients must send the resource parameter even if the sign-in service seems not to support it.
+f: Any valid token from the same sign-in service should be accepted. >> It must have been issued for this very server.
+f: The audience of a token is the person who signed in. >> It is the server that the token is meant for.
+f: Checking the signature on a token is enough. >> The server must also check that the token was made for it.
+f: The resource parameter names the tool to be called. >> It names the server.
+sc: A valid token is refused because it was made for a different server.
+sc: When asking for a token, an app states exactly which server it wants to enter.
+link: token, passthrough, authflow
+not: token, passthrough
+src: M-auth, M-authsec
+pic: ticket, warehouse, trumpet
+
+# token | Access tokens | access token, bearer token
+spot: the guarded wristband
+def: A short-lived pass that the app shows with every request to prove it has been allowed in.
+why: The server needs proof on each call, but should never see a password, and a leaked pass should soon be worthless.
+mem: A wristband made of ice. It opens the door, it drips on the floor, and in an hour it is a puddle.
+cmp: It is like a hotel key card: whoever holds it can open the door, and it stops working at checkout.
+ex: Authorization: Bearer eyJ… is sent with every single request.
+ex: An expired one gets a 401, and the app fetches a new one.
+ex: A long-lived helper called a refresh token quietly gets the next one.
+org: MCP follows OAuth 2.1 here. The word "bearer" means that whoever bears it may use it.
+dia: gate
+> Is there no token? | 401: sign in first.
+> Has it expired, or was it made for another server? | 401: not valid here.
+> Does it lack the needed permission? | 403: ask for more.
+> else | The request goes ahead.
+t: An access token must be sent with every MCP web request, even in the same conversation.
+t: An access token goes in the Authorization header.
+t: Access tokens must not be put in the web address.
+t: Sign-in services should issue short-lived access tokens.
+t: An invalid or expired access token gets a 401 reply.
+f: An access token is sent once and then remembered. >> It must be sent with every request.
+f: An access token is the user's password in disguise. >> It is a separate limited pass that can expire.
+f: A stolen bearer token is useless to a thief. >> Whoever holds it can use it, so it must be short-lived and kept safe.
+f: An expired access token gives a 403. >> It gives a 401. A 403 means the permission is too small.
+sc: Each request shows a pass in its header. After an hour the pass stops working.
+sc: Whoever holds this pass can enter, so it is kept safe and given a short life.
+link: audience, scopes, authflow, passthrough
+not: audience, scopes
+src: M-auth, M-authsec
+pic: ticket, candle, clock
+
+# scopes | Scopes and step-up | scope, step-up, insufficient_scope
+spot: the ladder of stamps
+def: Named permissions attached to a token, with a way to ask for more only when a task needs it.
+why: Asking for everything on day one is alarming and risky. Small permissions limit the damage if a token leaks.
+mem: A ladder where each rung wants its own stamp. On rung three a crab says "403, love" and hands you the next form.
+cmp: It is like a building pass that opens your floor only, until you request another floor.
+ex: You first approve files:read. When you ask to save, the app asks for files:write.
+ex: A server answers 403 with "insufficient_scope" and names what is needed.
+ex: The app asks for the old and new permissions together, so nothing is lost.
+org: Asking step by step was added in November 2025 through SEP-835.
+dia: seq | App, MCP server, Sign-in, You
+> App>MCP server | save the file | The token only allows reading.
+> MCP server>App | 403, need files:write | The server names the missing permission.
+> App>Sign-in | read + write please | The app asks for the old and new ones together.
+> Sign-in>You | allow writing too? | You decide.
+> Sign-in>App | new token | A stronger token is issued.
+> App>MCP server | save again | This time it works.
+t: A scope is a named permission, such as files:read.
+t: A token that lacks a needed scope gets a 403 reply.
+t: In a step-up, the client should ask for the old and new scopes together.
+t: Asking for few scopes at first limits the harm of a leaked token.
+t: The server can name the needed scopes in the WWW-Authenticate header.
+f: A missing scope gives a 401 reply. >> It gives a 403. A 401 means there is no valid token.
+f: Apps should ask for every scope at the start. >> They should start small and ask for more when needed.
+f: A step-up request should list only the new scope. >> It should list the old ones too, or they may be lost.
+f: Scopes describe how fast a server may be called. >> They describe what is allowed. Speed limits are separate.
+sc: You can read files, but saving one brings a request for one more permission.
+sc: A reply of 403 names exactly which permission is missing.
+mc: An app holds files:read and now needs files:write. Which should it request? >> Both files:read and files:write >> Only files:write ;; Every permission the server has ;; A second token for writing only >> Asking for the union avoids losing the permission it already had.
+link: token, authflow, consent
+not: token
+src: M-auth, M-chg
+pic: ladder, crab, stamp
+
+# mixup | The mix-up attack and the issuer check | issuer, iss, mix-up attack
+spot: the two identical desks
+def: A trick in which an app is fooled into sending one sign-in service's code to another, and the check that stops it.
+why: An MCP app may deal with many sign-in services at once. A bad one can hide among them and collect codes meant for others.
+mem: Two identical desks. One clerk has a false moustache. You check the name engraved on the stamp, and the moustache falls off in shame.
+cmp: It is like checking which bank is named on a letter before replying with your details.
+ex: The reply says it came from login.good.example, matching where the app began.
+ex: The name does not match, so the app stops and throws the code away.
+ex: Client details issued by one service are never reused at another.
+org: The check follows RFC 9207 and came to MCP in July 2026 through SEP-2468.
+dia: seq | App, Good sign-in, Bad sign-in
+> App>App | note: I chose Good | The app records which service it is using.
+> Good sign-in>App | code, from Good | The reply names its sender.
+> App>App | compare names | The app checks that the names match.
+> App>Bad sign-in | nothing is sent | A mismatch means stop. The bad service gets no code.
+> App>Good sign-in | code | On a match, the code goes to the right place.
+t: In a mix-up attack, a code from an honest sign-in service is sent to a dishonest one.
+t: The iss value in a sign-in reply names the service that sent it.
+t: MCP clients must compare the iss value with the service they started with.
+t: MCP client credentials must be used only with the sign-in service that issued them.
+f: The iss value names the user who signed in. >> It names the sign-in service.
+f: PKCE by itself stops a mix-up attack. >> The issuer check is needed to notice that the wrong service is involved.
+f: If the iss value does not match, the app should try again with the same code. >> It must stop and not use the code.
+f: Client credentials can be shared across all sign-in services. >> They belong to the one that issued them.
+sc: An app stops a sign-in because the reply names a different service from the one it started with.
+sc: A dishonest sign-in service hopes to receive a code that an honest one issued.
+link: pkce, authflow, confused
+not: pkce
+src: M-auth, M-authsec, B-ga
+pic: mask, stamp, letter
