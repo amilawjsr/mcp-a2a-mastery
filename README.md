@@ -11,8 +11,8 @@ You walk through Signal Harbour, a memory palace with 14 places and 125 ideas. E
 ## Install on an iPhone
 
 1. Open the link above in **Safari**.
-2. Tap **Share**. In newer versions of iOS it may sit behind the three dots.
-3. Choose **Add to Home Screen**. Scroll down if you do not see it.
+2. Tap **Share**. On newer versions of iOS, first tap the page menu button beside the web address, or the three dots, and choose Share there.
+3. Choose **Add to Home Screen**. If you do not see it, tap View More or scroll down.
 4. If you see **Open as Web App**, leave it on. Tap **Add**.
 5. Open the app once from its new icon while online. In **Progress**, wait for "Ready offline".
 
