@@ -253,7 +253,7 @@ async function offline(){const put=(s,t)=>{off={s,t};const e=$('#off');if(e){e.c
     if(n>=need&&need&&reg&&reg.active)put('ok',`Ready offline. All ${need} files are saved on this device.`);else put('check',`Saving for offline use: ${n} of ${need} files. Keep the app open and online for a moment.`)}catch{put('no','Could not check offline storage.')}
   if(off.s==='check'&&location.hash==='#/progress')setTimeout(()=>location.hash==='#/progress'&&offline(),1200)}
 if('serviceWorker'in navigator){const fresh=r=>{const w=r.waiting;if(w&&navigator.serviceWorker.controller){waiting=w;offline()}};
-  navigator.serviceWorker.register('./sw.js').then(r=>{fresh(r);r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed')fresh(r);if(w.state==='activated')offline()})})}).catch(()=>{off={s:'no',t:'Offline saving is not available here.'}});
+  navigator.serviceWorker.register('./sw.js').then(r=>{fresh(r);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine)r.update().catch(()=>{})});r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed')fresh(r);if(w.state==='activated')offline()})})}).catch(()=>{off={s:'no',t:'Offline saving is not available here.'}});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(wantReload&&!location.hash.startsWith('#/run/'))location.reload()})}
 
 /* ---------- router ---------- */

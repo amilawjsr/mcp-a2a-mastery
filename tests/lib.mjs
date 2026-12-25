@@ -10,3 +10,5 @@ export async function open(b,url,{w=375,h=812,dark=false,still=false}={}){const 
   p.errs=[];p.on('pageerror',e=>p.errs.push('page: '+e.message));p.on('console',m=>m.type()==='error'&&p.errs.push('console: '+m.text()));p.on('requestfailed',r=>p.errs.push('failed: '+r.url()));p.on('request',r=>{if(!r.url().startsWith(url)&&!/^(data|blob):/.test(r.url()))p.errs.push('outside request: '+r.url())});
   await p.goto(url);await p.waitForFunction('window.__READY__');return p}
 export const goto=(p,h)=>p.evaluate(h=>new Promise(r=>{if(location.hash===h)return r();addEventListener('hashchange',()=>setTimeout(r,30),{once:true});location.hash=h}),'#/'+h);
+// ends a finished test; a browser that is slow to close must not hold it up
+export const done=async(b,s)=>{await Promise.race([(async()=>{await b.close();await s.close()})(),new Promise(r=>setTimeout(r,4000))]);process.exit(0)};

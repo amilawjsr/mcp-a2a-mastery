@@ -1,5 +1,5 @@
 import {DATA} from './data.js';import {build,present} from './gen.js';import {draw,caption,esc} from './diagrams.js';import {place,scene} from './places.js';import {PROPS} from './props.js';import {makeStore,pick} from './store.js';import {ic} from './icons.js';
-const VERSION='9e7fffb762dc';
+const VERSION='0d449d6cd263';
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 const view=$('#view'),root=document.documentElement;
 let mem={};const box=(()=>{try{localStorage.setItem('mcp-a2a-mastery.test','1');localStorage.removeItem('mcp-a2a-mastery.test');return localStorage}catch{return{getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=v}}}})();
@@ -253,7 +253,7 @@ async function offline(){const put=(s,t)=>{off={s,t};const e=$('#off');if(e){e.c
     if(n>=need&&need&&reg&&reg.active)put('ok',`Ready offline. All ${need} files are saved on this device.`);else put('check',`Saving for offline use: ${n} of ${need} files. Keep the app open and online for a moment.`)}catch{put('no','Could not check offline storage.')}
   if(off.s==='check'&&location.hash==='#/progress')setTimeout(()=>location.hash==='#/progress'&&offline(),1200)}
 if('serviceWorker'in navigator){const fresh=r=>{const w=r.waiting;if(w&&navigator.serviceWorker.controller){waiting=w;offline()}};
-  navigator.serviceWorker.register('./sw.js').then(r=>{fresh(r);r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed')fresh(r);if(w.state==='activated')offline()})})}).catch(()=>{off={s:'no',t:'Offline saving is not available here.'}});
+  navigator.serviceWorker.register('./sw.js').then(r=>{fresh(r);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine)r.update().catch(()=>{})});r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed')fresh(r);if(w.state==='activated')offline()})})}).catch(()=>{off={s:'no',t:'Offline saving is not available here.'}});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(wantReload&&!location.hash.startsWith('#/run/'))location.reload()})}
 
 /* ---------- router ---------- */

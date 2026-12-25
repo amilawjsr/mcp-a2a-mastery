@@ -1,5 +1,5 @@
 // Plays the app like a person: walk, gate, review, exam, endless, fresh, own quiz, recall, backup, reset, restore.
-import assert from 'node:assert/strict';import {serve,chrome,open,goto} from './lib.mjs';
+import assert from 'node:assert/strict';import {serve,chrome,open,goto,done} from './lib.mjs';
 const s=await serve(),b=await chrome(),p=await open(b,s.url,{still:true});const log=m=>console.log('ok  '+m);
 const act=(a,arg)=>p.evaluate((a,arg)=>{const e=document.querySelector(`[data-act="${a}"]`+(arg!=null?`[data-arg="${arg}"]`:''));if(!e)throw new Error('no button '+a+' '+arg+' at '+location.hash+' '+document.querySelector('#view').innerText.slice(0,200));if(e.disabled)throw new Error('disabled '+a);e.click()},a,arg);
 const key=()=>p.evaluate(()=>location.hash.slice(6));
@@ -35,4 +35,4 @@ await goto(p,'search');await p.type('#sq','-32001');assert.match(await p.evaluat
 await goto(p,'scores');assert.match(await p.evaluate(()=>document.body.innerText),/HISTORY|History/);
 await goto(p,'progress');const bk=await p.evaluate(()=>__T.S.backup());const mastered=await p.evaluate(()=>Object.values(__T.S.s.ideas).filter(i=>i.m).length);await act('reset');await act('reset2');assert.equal(await p.evaluate(()=>Object.keys(__T.S.s.ideas).length),0);
 await p.evaluate(t=>{document.querySelector('#rt').value=t},bk);await p.evaluate(()=>document.querySelector('[data-form=restore]').requestSubmit());assert.equal(await p.evaluate(()=>Object.values(__T.S.s.ideas).filter(i=>i.m).length),mastered);assert.match(await p.evaluate(()=>document.querySelector('#bm').textContent),/restored/);await p.evaluate(()=>{document.querySelector('#rt').value='junk';document.querySelector('[data-form=restore]').requestSubmit()});assert.match(await p.evaluate(()=>document.querySelector('#bm').textContent),/not a backup/);log('backup, reset, restore, and junk refused');
-assert.deepEqual(p.errs,[]);log('no errors and no outside requests');await b.close();await s.close();
+assert.deepEqual(p.errs,[]);log('no errors and no outside requests');await done(b,s);
