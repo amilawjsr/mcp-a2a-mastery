@@ -23,7 +23,7 @@ const src=k=>{const s=DATA.sources[k];return`<a class="src" href="${esc(s.url)}"
 /* ---------- diagram player ---------- */
 const players=new Set();
 const player=(id,n=0,o={})=>`<div class="player" data-id="${id}" data-n="${n}"${o.mask?' data-mask="1"':''}${o.upto!=null?` data-upto="${o.upto}"`:''}></div>`;
-function mount(el){const g=BY[el.dataset.id].dia[+el.dataset.n],still=el.dataset.mask||el.dataset.upto;let k=-1,t=0,on=false,W=0;
+function mount(el){const g=BY[el.dataset.id].dia[+el.dataset.n],still=el.dataset.mask||el.dataset.upto;let k=-1,t=0,on=false,W=0,mine=false;
   const total=g.steps.length;
   el.innerHTML=`<div class="canvas"></div>`+(still?'':`<div class="pb"><div class="cap" aria-live="polite"></div><div class="ctl"><button type="button" class="rb" data-p="-1" aria-label="Previous step">${ic('back')}</button><button type="button" class="rb play" data-p="play" aria-label="Play the steps">${ic('play')}</button><button type="button" class="rb" data-p="1" aria-label="Next step">${ic('next')}</button><span class="cnt"></span><button type="button" class="tb-all" data-p="all">Show all</button></div></div>`);
   const cv=$('.canvas',el);
@@ -32,12 +32,14 @@ function mount(el){const g=BY[el.dataset.id].dia[+el.dataset.n],still=el.dataset
     if(g.type==='state'){const s=k>=0?g.steps[k][0].split('>')[1]:'';$$('.sn',sv).forEach(x=>x.classList.toggle('hot',x.dataset.s===s))}
     $('.cap',el).textContent=k<0?'Press play to watch it step by step.':caption(g,k);$('.cnt',el).textContent=k<0?`${total} steps`:`${k+1} of ${total}`;
     const b=$('[data-p=play]',el);b.innerHTML=ic(on?'pause':'play');b.setAttribute('aria-label',on?'Pause':'Play the steps')};
+  // once the reader has pressed a button, keep the active step above the controls
+  const follow=()=>{if(!mine||k<0)return;const a=$$('.now .box,.now .lane,.now .ln,.now .note',cv).map(x=>x.getBoundingClientRect());if(!a.length)return;const lo=Math.max(...a.map(x=>x.bottom)),hi=Math.min(...a.map(x=>x.top)),bar=$('.pb',el).getBoundingClientRect().top-14,d=lo>bar?lo-bar:hi<100?hi-120:0;if(d)scrollBy({top:d,behavior:reduce()?'auto':'smooth'})};
   const stop=()=>{clearTimeout(t);on=false};
-  const tick=()=>{if(!el.isConnected)return stop();if(k>=total-1){t=setTimeout(()=>{stop();k=-1;paint()},3200);return}k++;paint();t=setTimeout(tick,1500+caption(g,k).length*38)};
+  const tick=()=>{if(!el.isConnected)return stop();if(k>=total-1){t=setTimeout(()=>{stop();k=-1;paint()},3200);return}k++;paint();follow();t=setTimeout(tick,1500+caption(g,k).length*38)};
   const play=()=>{stop();on=true;if(k>=total-1)k=-1;tick()};
-  el.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p;if(p==='play'){if(on){stop();paint()}else play();return}stop();k=p==='all'?-1:Math.max(0,Math.min(total-1,k+ +p));paint()});
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p;mine=true;if(p==='play'){if(on){stop();paint()}else play();return}stop();k=p==='all'?-1:Math.max(0,Math.min(total-1,k+ +p));paint();follow()});
   paint();const ob=new ResizeObserver(paint);ob.observe(el);let io;
-  if(!still&&!reduce()){io=new IntersectionObserver(x=>{if(x[0].isIntersecting){io.disconnect();setTimeout(()=>{if(el.isConnected&&!on&&k<0)play()},700)}},{threshold:.35});io.observe(el)}
+  if(!still&&!reduce()){io=new IntersectionObserver(x=>{if(x[0].isIntersecting){io.disconnect();setTimeout(()=>{if(el.isConnected&&!on&&k<0)play()},700)}},{rootMargin:'0px 0px -240px 0px',threshold:Math.min(.75,300/(cv.clientHeight||300))});io.observe(cv)}
   players.add({kill(){stop();ob.disconnect();io&&io.disconnect()}})}
 function show(html,{full=false,title=''}={}){players.forEach(p=>p.kill());players.clear();document.body.classList.toggle('full',full);view.innerHTML=html;$$('.player').forEach(mount);document.title=(title?title+' · ':'')+'MCP & A2A Mastery'}
 const top=(t,back,extra='')=>`<header class="top">${back!=null?`<a class="rb" href="#/${back}" aria-label="Back">${ic('back')}</a>`:''}<h1>${t}</h1>${extra}</header>`;
