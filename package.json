@@ -1,1 +1,16 @@
-{"name":"mcp-a2a-mastery","private":true,"version":"1.0.0","type":"module","license":"MIT","scripts":{"build":"node tools/build.mjs","test":"node tests/content.mjs && node tests/questions.mjs && node tests/store.mjs","test:browser":"node tests/layout.mjs && node tests/motion.mjs && node tests/play.mjs && node tests/offline.mjs"},"devDependencies":{"puppeteer-core":"*"}}
+{
+ "name": "mcp-a2a-mastery",
+ "private": true,
+ "version": "1.0.0",
+ "type": "module",
+ "license": "MIT",
+ "scripts": {
+  "build": "node tools/build.mjs",
+  "test": "node tests/content.mjs && node tests/questions.mjs && node tests/store.mjs && node tests/coverage.mjs",
+  "test:browser": "node tests/atlas.mjs && node tests/nav.mjs && node tests/layout.mjs && node tests/motion.mjs && node tests/play.mjs && node tests/offline.mjs",
+  "check:updates": "node tools/check-updates.mjs"
+ },
+ "devDependencies": {
+  "puppeteer-core": "*"
+ }
+}

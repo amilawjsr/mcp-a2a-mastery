@@ -1,10 +1,16 @@
-# MCP & A2A Mastery
+# MCP & A2A Atlas
 
-A visual, offline study app that takes you from zero to a solid grasp of the **Model Context Protocol (MCP)** and the **Agent2Agent Protocol (A2A)** in three days.
+The **Model Context Protocol (MCP)** and the **Agent2Agent Protocol (A2A)**, top to bottom, in moving pictures you can tap, zoom and swipe. It works on a phone and on a computer, and offline.
 
 **Open the app: https://amilawjsr.github.io/mcp-a2a-mastery/**
 
-You walk through Signal Harbour, a memory palace with 14 places and 125 ideas. Every idea has a plain definition, an animated diagram, a strange memory picture, a comparison, examples, common mistakes, deeper facts, its history and its sources. There are 5,705 questions, and reviews come back after minutes, then hours, then days.
+- **Two guides**, one for each protocol, from the first idea to the last field. Every picture has one short line, a step-by-step animation, the real message and the reason it is that way.
+- **Jump anywhere.** Blocks with an arrow open the picture behind them, and Back returns you. There is one big map of everything, with search and zoom.
+- **Fly through time**: a 3D timeline of every edition, what was added, changed, marked to retire or removed, and what is planned.
+- **Compare** each protocol with its neighbours and rivals.
+- **People and future**: who decides, how changes are made, and both roadmaps.
+- **Every type**: the full MCP and A2A schemas, opened up field by field.
+- **Study**: 125 lessons in a memory palace, 5,705 questions, and reviews that come back after minutes, hours and days.
 
 > **Unofficial.** This is a personal study project. It is not made, endorsed or checked by the MCP project, the A2A project, the Agentic AI Foundation or the Linux Foundation.
 
@@ -24,7 +30,8 @@ No account, no server, no tracking. The app makes no requests to other sites. Pr
 
 ## How it is built
 
-- `content/` holds the knowledge as plain text, one file for each place.
+- `content/atlas/` holds the pictures as plain text: scenes, timeline, feature lifelines and the schemas.
+- `content/` holds the lessons as plain text, one file for each place.
 - `src/` holds the app: plain JavaScript, CSS and drawings made in code.
 - `tools/build.mjs` writes `docs/`, which GitHub Pages serves. File addresses and the offline cache both carry a hash of the content, so old and new versions never mix.
 - `tests/` holds the checks.
@@ -32,13 +39,28 @@ No account, no server, no tracking. The app makes no requests to other sites. Pr
 ```bash
 npm install
 npm run build
-npm test              # content, questions, spaced reviews
-npm run test:browser  # layout, animation, play-through, offline (needs Google Chrome)
+npm test              # content, questions, spaced reviews, coverage of both specifications
+npm run test:browser  # every picture and step, navigation, layout, play-through, offline (needs Google Chrome)
+npm run check:updates # is there a newer MCP or A2A release than the atlas describes?
 ```
+
+## The atlas text format
+
+```
+== chapterId | guide | Chapter name | icon
+@ sceneId | Title | kind | lesson ids          kinds: flow state versus duel tiles stack code
+say: one line      why: the reason      go: related scene ids
+n: id icon column,row Label >linkedScene; …     blocks on the stage
+> from>to | packet label | caption | style      one step (ok no warn key dash in out)
+~ {"json":"for the step above"}
+- icon | name | text | >link | style            one tile or layer
+```
+
+The build stops if a link leads nowhere.
 
 ## Which versions the facts describe
 
-MCP revision **2026-07-28** and A2A version **1.0**, as published in December 2026. Places where official sources disagree are listed in the app under "Where the sources disagree".
+MCP revision **2026-07-28** and A2A version **1.0.1**, checked on 29 December 2026. Plans and candidates are marked as such. Places where official sources disagree are listed in the app under "Where the sources disagree".
 
 ## Sources
 
@@ -138,6 +160,22 @@ All text was written in fresh words from these pages.
 - [Slides: AGNTCon + MCPCon Europe session index (Sep 2026)](https://www.radixia.ai/labs/agntcon-eu-2026/sessions/)
 - [Slides with transcripts: AGNTCon + MCPCon Shanghai (2026)](https://github.com/lzpsqzr/agntcon-mcpcon-shanghai-2026-replay)
 - [Report: AGNTCon + MCPCon Europe, day two (Sep 2026)](https://lucaberton.com/blog/agntcon-mcpcon-europe-day2-2026/)
+
+### Neighbouring protocols
+
+- [Agent Client Protocol](https://github.com/agentclientprotocol/agent-client-protocol)
+- [AG-UI](https://github.com/ag-ui-protocol/ag-ui)
+- [A2UI](https://github.com/a2ui-project/a2ui)
+- [Agent Network Protocol](https://github.com/agent-network-protocol/AgentNetworkProtocol)
+- [AGNTCY SLIM](https://github.com/agntcy/slim)
+- [Universal Tool Calling Protocol](https://github.com/universal-tool-calling-protocol/utcp-specification)
+- [WebMCP](https://github.com/webmachinelearning/webmcp)
+- [NLWeb](https://github.com/nlweb-ai/NLWeb)
+- [OpenAPI Specification](https://github.com/OAI/OpenAPI-Specification)
+- [AP2, Agent Payments Protocol](https://github.com/google-agentic-commerce/AP2)
+- [x402](https://github.com/x402-foundation/x402)
+- [Universal Commerce Protocol](https://github.com/Universal-Commerce-Protocol/ucp)
+- [Agentic Commerce Protocol](https://github.com/agentic-commerce-protocol/agentic-commerce-protocol)
 
 ## Credits and licences
 

@@ -74,7 +74,7 @@ cmp: It is like the seal on a medicine bottle: if it is broken, do not use it.
 ex: A client checks the seal before it trusts the address on the card.
 ex: One changed letter in the address makes the check fail.
 ex: A card carries two seals, from the maker and from a partner.
-org: Version 1.0 introduced it. It uses two existing standards: JWS (RFC 7515) for the seal and JCS (RFC 8785) for a fixed way of writing the JSON.
+org: Version 0.3, in July 2025, added a place for signatures on the card. It uses two existing standards: JWS (RFC 7515) for the seal and JCS (RFC 8785) for a fixed way of writing the JSON.
 dia: flow | Sealing and checking
 > Remove the seal field | The seal cannot cover itself.
 > Write the card in one fixed way | The same content always gives the same bytes.

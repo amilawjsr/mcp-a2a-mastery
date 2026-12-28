@@ -11,11 +11,11 @@ const probe=()=>{const out=[];const W=innerWidth;if(document.documentElement.scr
   for(const x of document.querySelectorAll('#view *')){if(x.closest('svg')||!x.childNodes.length||![...x.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))continue;const f=parseFloat(getComputedStyle(x).fontSize);if(f<12)out.push('tiny text '+f+' '+x.textContent.slice(0,30));const q=x.getBoundingClientRect();if(q.width&&(q.right>W+1||q.left<-1)&&!x.closest('.vh-l'))out.push('text off screen: '+x.textContent.slice(0,40))}
   return[...new Set(out)]};
 let n=0;
-await Promise.all([320,375].map(async w=>{const p=await open(b,s.url,{w,h:700,still:true});const T=await p.evaluate(()=>({i:__T.I.map(i=>i.id),s:__T.ST.map(s=>s.id)}));
-  const chk=async h=>{await goto(p,h);(await p.evaluate(probe)).forEach(e=>err.push(`${w} ${h}: ${e}`));n++};
-  for(const i of T.i)await chk('idea/'+i);for(const x of T.s){await chk('stage/'+x);await chk('recall/'+x)}for(const x of['','quiz','recall','progress','search','scores','library'])await chk(x);
+const PARTS=4;await Promise.all([320,375].flatMap(w=>[...Array(PARTS).keys()].map(async part=>{let turn=0;const p=await open(b,s.url,{w,h:700,still:true});const T=await p.evaluate(()=>({i:__T.I.map(i=>i.id),s:__T.ST.map(s=>s.id)}));
+  const chk=async h=>{if(turn++%PARTS!==part)return;await goto(p,h);(await p.evaluate(probe)).forEach(e=>err.push(`${w} ${h}: ${e}`));n++};
+  for(const i of T.i)await chk('idea/'+i);for(const x of T.s){await chk('stage/'+x);await chk('recall/'+x)}for(const x of['study','ideas','quiz','recall','progress','search','scores','library'])await chk(x);
   // masked and cut-off diagrams used in questions, and long questions of every type
   const qs=await p.evaluate(()=>{const o=[],k={};for(const q of __T.Q)if(q.dia){const id=q.idea+(q.dia.mask?'m':'u'+q.dia.upto);if(!k[id]){k[id]=1;o.push(q.id)}}const L=q=>(q.q+(q.s||'')+(q.opts||q.items).join('')+(q.pairs||[]).join('')).length;for(const t of['mc','tf','multi','match','order','side'])o.push(...__T.Q.filter(q=>q.type===t).sort((a,b)=>L(b)-L(a)).slice(0,12).map(q=>q.id));return o});
-  for(let k=0;k<qs.length;k++){await p.evaluate((id,k)=>{__T.S.run('t'+k,{i:0,marks:[],seed:'a',cur:null,kind:'drill',title:'Test',steps:[['q',id]],fb:true})},qs[k],k);await goto(p,'run/t'+k);(await p.evaluate(probe)).forEach(e=>err.push(`${w} ${qs[k]}: ${e}`));n++}
-  p.errs.forEach(e=>err.push(e))}));
+  for(let k=part;k<qs.length;k+=PARTS){await p.evaluate((id,k)=>{__T.S.run('t'+k,{i:0,marks:[],seed:'a',cur:null,kind:'drill',title:'Test',steps:[['q',id]],fb:true})},qs[k],k);await goto(p,'run/t'+k);(await p.evaluate(probe)).forEach(e=>err.push(`${w} ${qs[k]}: ${e}`));n++}
+  p.errs.forEach(e=>err.push(e))})));
 await b.close();await s.close();console.log(`${n} screens checked`);const u=[...new Set(err)];u.slice(0,60).forEach(e=>console.log('ERR',e));console.log(u.length?u.length+' errors':'layout OK');process.exit(u.length?1:0);

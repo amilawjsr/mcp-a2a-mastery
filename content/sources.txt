@@ -78,3 +78,16 @@ T-tor | Slides: MCP Dev Summit Toronto schedule (Oct 2026) | https://events.linu
 T-ams | Slides: AGNTCon + MCPCon Europe session index (Sep 2026) | https://www.radixia.ai/labs/agntcon-eu-2026/sessions/ | talk
 T-sha | Slides with transcripts: AGNTCon + MCPCon Shanghai (2026) | https://github.com/lzpsqzr/agntcon-mcpcon-shanghai-2026-replay | talk
 T-day2 | Report: AGNTCon + MCPCon Europe, day two (Sep 2026) | https://lucaberton.com/blog/agntcon-mcpcon-europe-day2-2026/ | talk
+N-acp | Agent Client Protocol | https://github.com/agentclientprotocol/agent-client-protocol | near
+N-agui | AG-UI | https://github.com/ag-ui-protocol/ag-ui | near
+N-a2ui | A2UI | https://github.com/a2ui-project/a2ui | near
+N-anp | Agent Network Protocol | https://github.com/agent-network-protocol/AgentNetworkProtocol | near
+N-slim | AGNTCY SLIM | https://github.com/agntcy/slim | near
+N-utcp | Universal Tool Calling Protocol | https://github.com/universal-tool-calling-protocol/utcp-specification | near
+N-webmcp | WebMCP | https://github.com/webmachinelearning/webmcp | near
+N-nlweb | NLWeb | https://github.com/nlweb-ai/NLWeb | near
+N-openapi | OpenAPI Specification | https://github.com/OAI/OpenAPI-Specification | near
+N-ap2 | AP2, Agent Payments Protocol | https://github.com/google-agentic-commerce/AP2 | near
+N-x402 | x402 | https://github.com/x402-foundation/x402 | near
+N-ucp | Universal Commerce Protocol | https://github.com/Universal-Commerce-Protocol/ucp | near
+N-agc | Agentic Commerce Protocol | https://github.com/agentic-commerce-protocol/agentic-commerce-protocol | near

@@ -1,0 +1,693 @@
+== a-idea | a2a | The big idea | agent
+@ a-colleague | A colleague, not a tool | versus | notools
+say: You press a button on a tool. You talk with a colleague.
+A: Agent used as a tool
+n: me agent 0,1 Your agent; x tool 2,1 Travel "tool"
+> me>x | book_trip(Paris) | One call, fixed blanks.
+> x>me | failed | It could not ask which date. | no
+> me>x | book_trip(Paris) | So you guess and try again. | no
+B: Agent as a colleague
+n: me agent 0,1 Your agent; x agent 2,1 Travel agent >a-actors
+> me>x | I need a trip to Paris | You say what you want.
+> x>me | Which dates? | It can ask back.
+> me>x | 4 to 8 May | You answer.
+> x>me | working… | It takes its time and keeps you posted. | dash
+> x>me | tickets | Then it delivers. | ok
+why: Real agents ask, wait, change plans and take hours. A plain function call has no room for that.
+go: a-actors a-states vs-main
+@ a-actors | Three actors | flow | actors
+say: A person, an agent that asks, and an agent that does.
+n: you person 0,0 User; c agent 0,1 Client agent (asks); r agent 2,1 Remote agent (does) >a-opaque; k card 2,0 Agent Card >a-card
+> you>c | plan my trip | A person or a system wants something.
+> c>k | who are you? | The client agent reads the other one's card.
+> c>r | a message | It asks for work.
+> r>c | a task | The remote agent accepts, and tracks the work.
+> r>c | the result | Finished pieces come back. | ok
+> c>you | here is your trip | You talk to only one agent.
+why: The same agent can ask in one talk and do the work in another. They are roles, not kinds.
+go: a-card a-message a-task
+@ a-opaque | You can't see inside | flow | opaque
+say: Agents share results. They never share thoughts, memory or tools.
+n: c agent 0,1 Your agent; w lock 1,1 Closed wall; r agent 2,1 Their agent; m model 2,0 Its model; t tool 2,2 Its tools >m-one-line
+box: r m t | Another company
+> c>r | price this job | You ask for a result.
+> r>m | think | How it thinks is its own business.
+> r>t | look things up | Which tools it uses, too.
+> r>c | 4,200 euros | You see only the answer. | ok
+> c>w | show me your prompt | That is not part of A2A. | no
+why: Companies can work together without giving away secrets. Each side may also change its insides at any time.
+go: a-colleague a-principles
+@ a-principles | Five guiding ideas | tiles | principles
+say: These ideas explain most choices in A2A.
+- bolt | Simple | Use what exists: HTTP, JSON-RPC and server-sent events. | >a-bindings
+- shield | Ready for business | Sign-in, privacy, logs and tracing from the start. | >a-auth
+- hourglass | Patient | Built for work that lasts minutes or days, and for people in the loop. | >a-three
+- eye | Any kind of content | Text, files, forms and structured data. | >a-parts
+- lock | Closed insides | Work together without opening up. | >a-opaque
+why: Big companies must be able to plug it in beside what they run already. So nothing exotic is needed.
+go: a-layers a-colleague
+@ a-layers | Three floors of A2A | stack | threelayers
+say: What things are, what you can do, and how it is written down.
+- box | 1. Data model | Task, Message, Part, Artifact and Agent Card. | >a-nouns
+- list | 2. Operations | Eleven actions, such as SendMessage and GetTask. | >a-ops
+- web | 3. Bindings | The same actions written as JSON-RPC, gRPC or plain HTTP. | >a-bindings
+why: A new way to travel can be added on the ground floor. Nothing above it has to change.
+go: a-nouns a-ops a-bindings
+@ a-nouns | The words of A2A | tiles | card message part artifact task
+say: Learn these six and you can read any A2A message.
+- card | Agent Card | Who I am and what I can do. | >a-card | out
+- chat | Message | One turn of talk. | >a-message | out
+- puzzle | Part | One piece of content: text, file or data. | >a-parts | out
+- ticket | Task | One tracked piece of work. | >a-task | out
+- box | Artifact | One finished thing that was made. | >a-artifact | out
+- folder | Context | The folder that ties it all together. | >a-context | out
+why: Talk and results are kept apart. A chat can be messy, but the finished report stays clean.
+go: a-journey a-schema-tour
+
+== a-find | a2a | Finding an agent | card
+@ a-card | The Agent Card | code | card
+say: A business card that machines can read. Tap any line.
+- "name": "Trip Planner", | Who it is.
+- "description": "Plans trips", | What it is for, in plain words.
+- "version": "2.1.0", | The agent's own version, not the version of A2A.
+- "provider": { "organization": "…" }, | The company behind it.
+- "documentationUrl": "…", "iconUrl": "…", | A page to read, and a picture to show.
+- "supportedInterfaces": [ | Where to reach it, best choice first. | >a-interfaces
+-   { "url": "https://…/a2a", "protocolBinding": "JSONRPC", | The address, and how to write to it. | >a-bindings
+-     "protocolVersion": "1.0" } ], | Which A2A edition is spoken there. | >a-version
+- "capabilities": { "streaming": true, "pushNotifications": true }, | Optional powers. | >a-three
+- "securitySchemes": { … }, | How to sign in. | >a-schemes
+- "defaultInputModes": ["text/plain"], | What it can read. | >a-parts
+- "defaultOutputModes": ["text/plain", "application/pdf"], | What it can produce.
+- "skills": [ … ], | What it is good at. | >a-skills
+- "signatures": [ … ] | A seal, to show that nobody changed it. | >a-signed
+why: You can decide whether to hire an agent before you say a word to it.
+go: a-discover a-skills m-cards
+@ a-discover | Three ways to find one | tiles | discovery
+say: Knock on the door, look in a catalogue, or be told.
+- house | A known address | Every agent's card can sit at /.well-known/agent-card.json. | >a-wellknown | out
+- book | A catalogue | A company or a market keeps a list to search. A2A does not define one standard way to do it. | | in
+- mail | Told directly | Someone puts the card into your settings. | | ok
+why: Public agents want to be found by anyone. Private ones should be known only to a few.
+go: a-wellknown a-1-1
+@ a-wellknown | Knocking on the door | flow | discovery
+say: One fixed address on every website.
+n: c agent 0,1 Your agent; site web 2,0 travel.example; k card 2,2 Card; box folder 0,2 Saved copy
+> c>site | /.well-known/agent-card.json | You know only the website.
+> site>k | here it is | The card is always in the same place.
+> k>c | name, skills, address | Read it and decide. | ok
+> c>box | keep a copy | Cards rarely change, so save it.
+> c>site | changed since my copy? | Later, ask only for changes.
+> site>c | no change | That saves a download. | ok
+why: Websites already use fixed addresses for such files (RFC 8615). It was called agent.json until version 0.3.
+go: a-cardcache a-card a-extcard
+@ a-skills | Skills on the card | code | agentskill
+say: Each skill is one thing that the agent does well.
+- "id": "plan-trip", | A short name for programs.
+- "name": "Plan a trip", | A name for people.
+- "description": "Finds trains and hotels…", | What the client's model reads to choose.
+- "tags": ["travel", "booking"], | Words for searching.
+- "examples": ["Weekend in Rome for two"], | Sample requests.
+- "inputModes": ["text/plain"], | This skill's own formats, if they differ.
+- "outputModes": ["application/pdf"], | The same, for results.
+- "securityRequirements": [ … ] | Extra sign-in for this skill only. | >a-schemes
+why: A skill is an advert, not a button. You do not call it. You send a message, and the agent decides.
+go: a-card m-tool-anatomy
+@ a-interfaces | Choosing how to talk | flow | bindings card
+say: The card lists several doors. Take the first one that you can use.
+n: c agent 0,1 Client: knows HTTP+JSON; k card 1,0 Card; d1 gate 2,0 1. gRPC; d2 gate 2,1 2. HTTP+JSON; d3 gate 2,2 3. JSON-RPC
+> c>k | read the list | The order shows what the agent likes best.
+> k>c | gRPC first | "I don't speak that." | no
+> k>c | HTTP+JSON next | "I know this one." | ok
+> c>d2 | GET, POST… | Use that address from now on.
+> c>d2 | + tenant, if it is listed | Copy the tenant value exactly. | key
+why: Old and new clients can use the same agent. Each picks the best door it knows.
+go: a-bindings a-tenant
+@ a-signed | A seal on the card | flow | signed
+say: A signature shows who made the card, and that nobody changed it.
+n: org person 0,0 The company; k card 1,0 Card + seal; bad mask 1,2 A cheat; c agent 2,1 Your agent; key key 2,0 Public key
+> org>k | sign | The JSON is written in one fixed way, then sealed.
+> k>c | card + seal | You get both.
+> c>key | fetch the public key | Get the key from someone you trust.
+> key>c | the seal fits | Real and unchanged. | ok
+> bad>k | change the address | Someone edits one letter…
+> k>c | seal is broken | …and the seal no longer fits. Refuse. | no
+why: A fake card could send your data to a stranger. It uses two known standards: JWS for the seal and JCS for the fixed form.
+go: a-card m-issuer
+@ a-extcard | The longer card | flow | extcard
+say: Strangers see the short card. Signed-in friends see more.
+n: c agent 0,1 Your agent; p card 2,0 Public card; x card 2,2 Extended card; k key 1,1 Sign-in
+> c>p | read | Everyone can read this one.
+> p>c | "there is more" | extendedAgentCard is true. | in
+> c>k | sign in | Prove who you are.
+> k>x | GetExtendedAgentCard | Ask for the full one. | key
+> x>c | private skills | Your card may differ from another client's. | ok
+why: You may not want to advertise every skill to everyone.
+go: a-auth a-card
+
+@ a-cardcache | Keep a copy of the card | flow | card
+say: Cards change rarely. Do not download one each time.
+n: c agent 0,1 You; s card 2,1 Card address; k box 0,2 Your copy
+> c>s | GET agent-card.json | The first visit.
+> s>c | card, good for 1 hour, ETag "v7" | The answer says how long to keep it.
+> c>k | save | For an hour, use your copy. | ok
+> c>s | still "v7"? | After the hour, you only ask if it changed.
+> s>c | 304: not changed | A tiny answer. Keep your copy. | ok
+why: These are ordinary web rules (Cache-Control and ETag). A2A did not invent new ones.
+go: a-wellknown a-card m-cache
+== a-work | a2a | Talk and work | ticket
+@ a-message | One message | code | message
+say: One turn of talk between two agents.
+- "messageId": "msg-1", | Made by the sender. It helps to spot repeats.
+- "role": "ROLE_USER", | Who is speaking: ROLE_USER asks, ROLE_AGENT answers. | >a-actors
+- "parts": [ { "text": "Trip to Rome?" } ], | The content, in one or more pieces. | >a-parts
+- "contextId": "ctx-7", | Which conversation this belongs to. | >a-context
+- "taskId": "task-9", | Which piece of work it is about. | >a-task
+- "referenceTaskIds": ["task-4"], | Earlier work that it points to. | >a-refine
+- "extensions": [ … ], | Which add-ons were used. | >a-ext
+- "metadata": { … } | Room for anything else.
+why: Messages are for talking. Results do not belong here. They go into artifacts.
+go: a-config a-retry a-artifact a-task
+@ a-config | Settings for one request | code | message
+say: Beside the message, you can say how you want the answer.
+- "message": { … }, | What you want. | >a-message
+- "configuration": { | How you want it.
+-   "acceptedOutputModes": ["application/pdf"], | The formats you can read.
+-   "historyLength": 5, | At most five old messages, please. Zero means none. | >a-history
+-   "returnImmediately": true, | Give me the ticket now. Do not wait. | >a-blocking
+-   "taskPushNotificationConfig": { … } }, | Call me at this address. | >a-push
+- "metadata": { … } | Extra notes, for example for extensions. | >a-ext
+why: The same agent can serve a phone that wants a short text and a program that wants a full file.
+go: a-message a-blocking a-parts
+@ a-retry | Did my message arrive? | flow | message
+say: Every message has its own id, so a repeat can be spotted.
+n: c agent 0,1 You; w cloud 1,1 Network; r agent 2,1 Remote agent
+> c>w | messageId: m-1 | You send a message.
+> w>r | m-1 | It arrives and work begins.
+> r>w | reply | The reply gets lost on the way back. | no
+> c>r | messageId: m-1, again | You send it again with the same id. | warn
+> r>r | m-1? Seen it | The agent may use the id to notice a repeat. | key
+> r>c | the same task | No double booking, if the agent checks. | ok
+why: Reading and cancelling are always safe to repeat. Sending is safe only if the agent checks the id, so ask before you rely on it.
+go: a-message a-cancel a-resub
+@ a-parts | Pieces of content | tiles | part
+say: Each part holds exactly one thing.
+- chat | text | Plain words. | | out
+- file | raw | The bytes of a file, packed as base64 text in JSON. | | out
+- web | url | A link to a file somewhere else. | | out
+- list | data | Structured values, such as a filled-in form. | | out
+- pen | mediaType | What kind it is: text/plain, image/png… | | in
+- folder | filename | An optional name for the file. | | in
+~ {"parts":[{"text":"Here is the plan"},{"url":"https://files.example/plan.pdf","filename":"plan.pdf","mediaType":"application/pdf"},{"data":{"days":4,"budget":900}}]}
+why: Version 1.0 merged three kinds of part into one. A single simple shape is easier to handle.
+go: a-message a-artifact m-results
+@ a-artifact | The finished thing | flow | artifact
+say: Talk goes in messages. Results go in artifacts.
+n: r agent 0,1 Remote agent; t ticket 1,1 Task; m chat 2,0 Messages: talk; a box 2,2 Artifacts: results
+> r>m | "Shall I add a map?" | Questions and comments are messages.
+> r>a | plan.pdf | The document is an artifact.
+> r>a | budget.xlsx | One task can make several.
+> t>a | they belong to the task | Each has its own artifactId, a name and parts. | ok
+why: Later you want the report, not the chat about it. Two boxes make that easy.
+go: a-parts a-chunks
+@ a-task | The task | code | task
+say: A ticket for one piece of work. The remote agent makes it.
+- "id": "task-9", | Always made by the remote agent, never by you.
+- "contextId": "ctx-7", | The conversation it belongs to. | >a-context
+- "status": { | How it stands right now.
+-   "state": "TASK_STATE_WORKING", | One of eight states. | >a-states
+-   "message": { … }, | A note about the state, such as a question. | >a-input
+-   "timestamp": "2026-12-29T09:00:00Z" }, | When that was. Always in UTC.
+- "artifacts": [ … ], | What has been made so far. | >a-artifact
+- "history": [ … ], | The messages so far, if you ask for them. | >a-history
+- "metadata": { … } | Room for anything else.
+why: Work can outlast a connection, a phone battery and a night's sleep. The ticket survives them all.
+go: a-states a-msg-or-task
+@ a-msg-or-task | Quick answer or ticket? | versus | msgortask
+say: The remote agent chooses how to reply.
+A: A quick message
+n: c agent 0,1 You; r agent 2,1 Remote agent
+> c>r | Do you do refunds? | A small question.
+> r>c | Message: yes, for 30 days | A direct reply. Nothing to track. | ok
+B: A task
+n: c agent 0,1 You; r agent 2,1 Remote agent; t ticket 1,2 Task
+> c>r | Refund my order | Real work.
+> r>t | open a ticket | It needs steps and time.
+> r>c | Task: working | You get the ticket at once.
+> r>c | Task: completed | And the result later. | ok
+why: Small talk should stay light. Serious work needs a number that you can come back to.
+go: a-task a-blocking
+@ a-states | The life of a task | state | states terminal
+say: Eight states. Four of them are final.
+n: a flag 1,0 Submitted; b gear 1,1 Working; c chat 0,1 Input required >a-input; d key 2,1 Auth required >a-authreq; e check 0,2 Completed; f cross 1,2 Failed; g cross 2,2 Canceled >a-cancel; h shield 2,0 Rejected
+w: a>b, b>c, c>b, b>d, d>b, b>e, b>f, b>g, a>h
+> a>b | start | The work was received. Now it begins.
+> b>c | a question | It pauses to ask you something. | warn
+> c>b | your answer | Then it goes on.
+> b>d | more permission | It pauses until someone signs in. | warn
+> d>b | granted | And goes on.
+> b>e | done | Final. Everything went well. | ok
+> b>f | broke | Final. Something went wrong. | no
+> b>g | stopped | Final. You asked it to stop. | no
+> a>h | refused | Final. The agent did not take the job. | no
+why: Everybody uses the same few words, so any client can show any agent's progress.
+go: a-input a-authreq a-sealed
+@ a-input | It asks, you answer | flow | inputreq
+say: The task pauses. You reply with the same task id, and it goes on.
+n: c agent 0,1 You; r agent 2,1 Travel agent; t ticket 1,2 task-9
+> c>r | book a flight | You ask.
+> r>c | task-9: which dates? | State: INPUT_REQUIRED. | warn
+> c>r | task-9: 4 to 8 May | Same task id, so it knows what this is about.
+> r>c | task-9: window or aisle? | It may ask again. | warn
+> c>r | task-9: window | You answer again.
+> r>c | task-9: booked | Finished. | ok
+~ {"message":{"messageId":"m-3","role":"ROLE_USER","taskId":"task-9","contextId":"ctx-7","parts":[{"text":"4 to 8 May"}]}}
+why: Nobody knows all the details at the start. A good helper asks and does not guess.
+go: a-states m-mrtr
+@ a-authreq | "I need a key first" | flow | inauth
+say: Sometimes the agent needs a new permission in the middle of the work.
+n: you person 0,0 You; c agent 0,1 Your agent; r agent 2,1 Remote agent; x key 2,0 Another service
+> r>c | AUTH_REQUIRED | "I must open your calendar at X." | warn
+> c>you | allow this? | Your agent tells you.
+> you>x | sign in there | Outside A2A, in a safe place. | ok
+> x>r | permission | The remote agent gets what it needs.
+> r>c | working again | It goes on without a new request.
+why: Secrets never travel inside messages. The pause itself gives no permission. It only asks for it.
+go: a-auth m-elicit-url
+@ a-context | One folder, many tasks | flow | contextid
+say: A context ties together everything about one matter.
+n: c agent 0,1 You; ctx folder 1,1 ctx-7: Rome trip; t1 ticket 2,0 Flight; t2 ticket 2,1 Hotel; t3 ticket 2,2 Dinner
+> c>ctx | plan a trip | The remote agent usually makes the folder.
+> ctx>t1 | flight task | First job.
+> ctx>t2 | hotel task | It already knows your dates.
+> ctx>t3 | dinner task | It already knows your hotel. | ok
+> c>t2 | same task, other folder? | If the two ids do not match, the message is refused. | no
+why: You would not want to repeat your dates each time. But the folder is not a password, so the agent still checks who you are.
+go: a-task a-parallel
+@ a-sealed | Finished means finished | flow | terminal
+say: A final task can never be opened again.
+n: c agent 0,1 You; t1 ticket 2,0 task-9: completed; t2 ticket 2,2 task-10: new
+> c>t1 | make it blue | You want a change.
+> t1>c | sealed: UnsupportedOperation | The old task is closed for good. | no
+> c>t2 | make it blue, see task-9 | So start a new one that points back. | ok
+> t2>c | blue version | The old result stays safe as well. | ok
+why: A record that never changes can be trusted. It also makes tracking much simpler.
+go: a-refine a-states
+@ a-refine | Change a finished result | flow | refine
+say: A new task, the same folder, and a pointer to the old one.
+n: c agent 0,1 You; f folder 1,0 ctx-7; t1 box 2,0 Red boat; t2 box 2,2 Blue boat
+> c>t1 | draw a sailboat | Task 1 makes a picture.
+> c>f | same contextId | Stay in the same folder.
+> c>t2 | make it blue + referenceTaskIds | Point to task 1.
+> t1>t2 | the agent looks back | It knows which boat you mean.
+> t2>c | blue boat | It has a new id but usually keeps the name. | ok
+why: Now you hold both versions, and you can see how one led to the other.
+go: a-sealed a-parallel
+@ a-parallel | Many jobs at once | flow | parallel
+say: Some jobs can run side by side. Others must wait.
+n: c agent 0,1 You; a ticket 1,0 Flight; b ticket 2,1 Hotel; d ticket 2,2 Snowmobile; e ticket 1,2 Spa
+> c>a | book the flight | First this one.
+> a>b | then the hotel | It waits for the flight dates.
+> a>d | and the snowmobile | It runs at the same time as the hotel. | ok
+> b>e | add a spa visit | This one builds on the hotel booking.
+> b>c | done | Each reports on its own. | ok
+why: You save time when jobs do not depend on each other. The shared context keeps the story together.
+go: a-context a-refine
+@ a-history | How much of the past? | tiles | task
+say: One number decides how many old messages come back.
+- list | Left out | The agent decides how much to send. | | in
+- cross | 0 | No history, please. | | no
+- chat | 5 | At most the last five messages. | | ok
+- folder | Artifacts | GetTask includes the results. ListTasks leaves them out unless you ask. | >a-list | in
+why: A long chat is heavy. Most of the time you only want the status.
+go: a-task a-1-1
+
+== a-touch | a2a | Staying in touch | bell
+@ a-three | Three ways to follow work | tiles | async3
+say: Ask again, watch live, or be called back.
+- again | Poll | You ask every so often: GetTask. Simple. Works everywhere. | >a-poll | in
+- bolt | Stream | You watch it live on an open line. Good for screens. | >a-stream | ok
+- bell | Push | They call your address when something changes. Good for long jobs. | >a-push | warn
+why: A phone, a dashboard and a night job have different needs. The card says which ways an agent offers.
+go: a-poll a-stream a-push
+@ a-poll | Ask again later | flow | async3
+say: "Ready yet?" It is the simplest way.
+n: c agent 0,1 You; r agent 2,1 Remote agent
+> c>r | SendMessage | Start the work.
+> r>c | task-9, working | You get a ticket.
+> c>r | GetTask task-9 | Ready?
+> r>c | working | Not yet.
+> c>r | GetTask task-9 | Ready now?
+> r>c | completed + report | Yes. | ok
+why: It needs nothing special, and it works through strict firewalls. The price is extra asking and a small delay.
+go: a-stream a-blocking
+@ a-stream | Watch it live | flow | streaming
+say: One open line. News arrives the moment it happens.
+n: c agent 0,1 You; r agent 2,1 Remote agent
+> c>r | SendStreamingMessage | Start, and stay on the line.
+> r>c | Task: submitted | First, the ticket itself. | dash
+> r>c | status: working | Each change is a statusUpdate. | dash
+> r>c | artifact: page 1 | Each piece of result is an artifactUpdate. | dash
+> r>c | artifact: page 2 | You can read before it is finished. | dash
+> r>c | status: completed | A final state closes the line. | ok
+~ {"statusUpdate":{"taskId":"task-9","contextId":"ctx-7","status":{"state":"TASK_STATE_WORKING"}}}
+why: Watching words appear feels alive. A blank screen for two minutes feels broken.
+go: a-chunks a-resub
+@ a-chunks | A big result in pieces | flow | streaming artifact
+say: Glue the pieces together in order.
+n: r agent 0,1 Remote agent; a box 1,1 report; c agent 2,1 You
+> r>a | piece 1 | append: false. Start a new artifact.
+> a>c | "Rome is…" | You see the beginning.
+> r>a | piece 2 | append: true. Add to the same one.
+> a>c | "…best in May" | It grows.
+> r>a | piece 3, lastChunk: true | That was all.
+> a>c | whole report | Now it is complete. | ok
+why: Long reports take time to write. Pieces let you start reading at once.
+go: a-artifact a-stream
+@ a-resub | The line dropped | flow | streaming
+say: The work goes on without you. Just join in again.
+n: c agent 0,1 You; r agent 2,1 Remote agent; t ticket 1,2 task-9
+> r>c | status: working | You are watching. | dash
+> c>c | tunnel! | Your train enters a tunnel. | no
+> r>t | keeps working | The task does not care. | ok
+> c>r | SubscribeToTask task-9 | You are back.
+> r>c | the task as it is now | First the full picture… | ok
+> r>c | next updates | …then live news again. | dash
+why: Work and watching are separate things. Several people can also watch the same task, and all see the same events.
+go: a-sealed a-stream
+@ a-push | "Call me when it's done" | flow | push
+say: You leave an address. The remote agent calls it.
+n: c agent 0,0 You; hook bell 0,2 Your address (webhook); r agent 2,1 Remote agent
+> c>r | work + my address | This job takes hours.
+~ {"url":"https://client.example/hook","token":"secure-token","authentication":{"scheme":"Bearer","credentials":"…"}}
+> r>c | task-9, working | You can disconnect now.
+> r>r | three hours pass… | Nobody is waiting on a line.
+> r>hook | POST: completed | It calls you. | ok
+> hook>c | wake up | Your side reacts.
+> c>r | GetTask task-9 | Fetch the full result if you need it.
+why: Holding a line open for hours is wasteful. A short call at the right moment is enough.
+go: a-pushsec a-pushcrud m-events-ways
+@ a-pushsec | Safe call-backs | flow | pushsec
+say: Both sides must check. The address could be a trap, and the call could be a fake.
+n: r agent 2,1 Remote agent; hook bell 0,1 Your webhook; in db 2,2 Its private network; bad mask 0,2 Faker
+> r>in | address points inside? | The agent must refuse private addresses. | no
+> r>hook | POST + signature | It signs each call.
+> hook>hook | check signature and time | Is it real? Is it fresh? | ok
+> bad>hook | fake: "completed!" | A stranger tries the same.
+> hook>bad | refused | No valid signature, no entry. | no
+why: A webhook is a public door. Anyone can knock on it.
+go: a-push m-ssrf
+@ a-blocking | Wait, or don't wait | versus | sendmodes
+say: You choose with returnImmediately.
+A: Wait (the default)
+n: c agent 0,1 You; r agent 2,1 Remote agent
+> c>r | SendMessage | You hold the line.
+> r>r | working… | You wait.
+> r>c | completed | You get the end result, or a question. | ok
+B: Don't wait
+n: c agent 0,1 You; r agent 2,1 Remote agent
+> c>r | returnImmediately: true | Just give me the ticket.
+> r>c | task-9, working | You get it at once. | ok
+> c>r | later: GetTask | Follow it in any way you like.
+why: Short jobs are easier if you wait. Long jobs would hold you up.
+go: a-poll a-three
+
+== a-doing | a2a | Every action | list
+@ a-ops | The eleven operations | tiles | operations
+say: This is everything you can ask of an agent.
+- chat | SendMessage | Say something. Start or continue work. | >a-message | out
+- bolt | SendStreamingMessage | The same, but watch it live. | >a-stream | out
+- ticket | GetTask | How is this one going? | >a-poll | out
+- list | ListTasks | Show my tasks. | >a-list | out
+- cross | CancelTask | Please stop. | >a-cancel | no
+- eye | SubscribeToTask | Join the live view. | >a-resub | out
+- bell | CreateTaskPushNotificationConfig | Call me at this address. | >a-pushcrud | warn
+- bell | GetTaskPushNotificationConfig | Which address did I give? | >a-pushcrud | warn
+- bell | ListTaskPushNotificationConfigs | Show all my addresses. | >a-pushcrud | warn
+- bell | DeleteTaskPushNotificationConfig | Stop calling this one. | >a-pushcrud | warn
+- card | GetExtendedAgentCard | Show me the full card. | >a-extcard | out
+why: Only three things are needed for a first agent: a card, SendMessage and GetTask. The rest adds comfort.
+go: a-bindings a-errors m-methods
+@ a-list | Finding old tasks | flow | listtasks
+say: Newest first, page by page, and only your own.
+n: c agent 0,1 You; r agent 2,1 Remote agent
+> c>r | ListTasks: working, in ctx-7 | Filter by state, folder or time.
+> r>c | 50 tasks + page token | The newest change comes first.
+> c>r | ListTasks + token | Next page, please.
+> r>c | 7 tasks, empty token | An empty token means the end. | ok
+> r>r | hide other people's tasks | You must never see them. | key
+why: It arrived in version 1.0. Before that, if you lost the id, you lost the task.
+go: a-listreq a-history m-pages
+@ a-listreq | Filters for the search | code | listtasks
+say: Every filter is optional. Mix them as you like.
+- "contextId": "ctx-7", | Only this folder. | >a-context
+- "status": "TASK_STATE_WORKING", | Only tasks in this state. | >a-states
+- "statusTimestampAfter": "2026-12-01T00:00:00Z", | Only those that changed since then.
+- "pageSize": 20, | How many on each page. From 1 to 100. You get 50 if you do not say.
+- "pageToken": "…", | Where the last page ended. | >a-list
+- "historyLength": 0, | Leave the old messages out. | >a-history
+- "includeArtifacts": false | Leave the results out. This is the default. | >a-artifact
+why: The small defaults keep the list light. Ask for one task by its id when you need everything.
+go: a-list a-states
+@ a-cancel | Please stop | flow | canceltask
+say: You may ask. The agent will try, but cannot always do it.
+n: c agent 0,1 You; r agent 2,1 Remote agent
+> c>r | CancelTask task-9 | You changed your mind.
+> r>c | canceled | It stopped. | ok
+> c>r | CancelTask task-4 | Another one…
+> r>c | TaskNotCancelable | …which was already finished. | no
+> c>r | CancelTask task-9 | Asking twice has the same effect as asking once.
+why: Some things cannot be undone, such as an email that has been sent.
+go: a-states m-cancel
+@ a-pushcrud | Managing your call-backs | tiles | push operations
+say: One task can call several addresses.
+- plus | Create | Add an address to a task. | >a-push | ok
+- eye | Get | Look at one of them. | | in
+- list | List | See all of them, page by page. | | in
+- cross | Delete | Remove one. Deleting twice does no harm. | | no
+- key | token | Your own secret word. It comes back with each call, so you know it is yours. | >a-pushsec | warn
+- lock | authentication | How the agent proves itself to your address. | >a-pushsec | warn
+why: One address might alert a person while another updates a database.
+go: a-push a-pushsec
+@ a-bindings | One request, three spellings | versus | bindings
+say: The same question, written in different ways. The meaning never changes.
+A: JSON-RPC
+n: c agent 0,1 You; r agent 2,1 Agent
+> c>r | POST: method "GetTask" | One address, with the action inside.
+~ {"jsonrpc":"2.0","id":1,"method":"GetTask","params":{"id":"task-9"}}
+> r>c | result | The same task. | ok
+B: HTTP+JSON
+n: c agent 0,1 You; r agent 2,1 Agent
+> c>r | GET /tasks/task-9 | The action is in the address.
+~ GET /tasks/task-9 HTTP/1.1
+~ A2A-Version: 1.0
+> r>c | the task | The same task. | ok
+C: gRPC
+n: c agent 0,1 You; r agent 2,1 Agent
+> c>r | GetTask(id) | A typed call in a compact binary form.
+~ rpc GetTask(GetTaskRequest) returns (Task)
+> r>c | Task | The same task. | ok
+why: Web builders like HTTP, big systems like gRPC, and MCP people know JSON-RPC. One file, a2a.proto, is the source for all three.
+go: a-custom a-spelling a-paths a-errors s-json
+@ a-custom | Build your own road | flow | bindings
+say: If the three standard ways do not fit, you may define another.
+n: y person 0,0 You; d scroll 1,0 Public description; i link 2,0 Its own web address; c card 2,1 Agent Card; o list 1,1 All eleven operations; e check 0,1 Others can join
+> y>d | write it down | Say exactly how messages, errors and streams travel.
+> d>i | give it a name | Its name is a web address, so no two can clash. | key
+~ {"url":"wss://agent.example.com/a2a/websocket","protocolBinding":"https://example.com/bindings/websocket/v1"}
+> i>c | list it on the card | Clients see that you offer it.
+> c>o | keep the same meaning | Every operation must act as the standard says.
+> o>e | same tasks, same results | Only the road is new. | ok
+why: Meaning and transport are separate floors. That is why A2A can also run over SLIM or WebSocket.
+go: a-layers vs-slim a-bindings
+@ a-spelling | Names, dates and unknown fields | tiles | bindings
+say: Four small rules that save many bugs.
+- pen | Field names | Written like contextId in JSON, although the master file says context_id. | >a-bindings | in
+- flag | Fixed words | Written in full capitals, such as TASK_STATE_WORKING. | >a-states | in
+- clock | Dates | Always world time (UTC), such as 2025-10-28T10:30:00.000Z. | | in
+- eye | Unknown fields | Ignore them. A newer agent may send more than you know. | >a-version | ok
+why: All of it comes from one source, the a2a.proto file, turned into JSON by standard rules.
+go: a-schema-tour a-bindings ref-a2a
+@ a-paths | Where each action lives | tiles | bindings operations
+say: The same eleven actions as web addresses.
+- chat | POST /message:send | SendMessage | >a-message | out
+- bolt | POST /message:stream | SendStreamingMessage | >a-stream | out
+- ticket | GET /tasks/{id} | GetTask | >a-poll | out
+- list | GET /tasks | ListTasks | >a-list | out
+- cross | POST /tasks/{id}:cancel | CancelTask | >a-cancel | no
+- eye | POST /tasks/{id}:subscribe | SubscribeToTask | >a-resub | out
+- plus | POST /tasks/{id}/pushNotificationConfigs | Create a call-back | >a-pushcrud | warn
+- list | GET /tasks/{id}/pushNotificationConfigs | List call-backs | >a-pushcrud | warn
+- eye | GET …/pushNotificationConfigs/{configId} | Get one call-back | >a-pushcrud | warn
+- cross | DELETE …/pushNotificationConfigs/{configId} | Delete one | >a-pushcrud | warn
+- card | GET /extendedAgentCard | GetExtendedAgentCard | >a-extcard | out
+why: These look like any other web service, so ordinary tools can call an agent.
+go: a-bindings a-ops
+@ a-headers | Labels on each request | code | a2aversion
+say: Two headers travel beside the message.
+- GET /tasks/task-9 HTTP/1.1 | An ordinary web request. | >a-paths
+- Host: agent.example.com | The agent's address, from its card. | >a-card
+- A2A-Version: 1.0 | Which edition I speak. If it is empty, 0.3 is assumed. | >a-version
+- A2A-Extensions: https://…/ext/v1 | Which add-ons I want to use. | >a-ext
+- Authorization: Bearer … | My pass. It never goes inside the message. | >a-auth
+- Accept: application/a2a+json | The recommended format label for HTTP+JSON.
+why: Details about the talk stay outside the talk. In gRPC the same labels travel as metadata.
+go: a-version a-ext
+@ a-errors | When it goes wrong | tiles | a2aerrors
+say: Nine named problems. They mean the same in every spelling.
+- search | TaskNotFound | -32001, 404. No such task, or not yours. | >a-task | no
+- cross | TaskNotCancelable | -32002, 400. It has already finished. | >a-cancel | no
+- bell | PushNotificationNotSupported | -32003, 400. No call-backs here. | >a-push | no
+- gear | UnsupportedOperation | -32004, 400. I can't do that, or the task is sealed. | >a-sealed | no
+- file | ContentTypeNotSupported | -32005, 400. I can't read that kind of file. | >a-parts | no
+- agent | InvalidAgentResponse | -32006, 500. An agent's reply broke the rules. | | no
+- card | ExtendedAgentCardNotConfigured | -32007, 400. There is no longer card. | >a-extcard | no
+- puzzle | ExtensionSupportRequired | -32008, 400. You must switch on an add-on first. | >a-ext | no
+- calendar | VersionNotSupported | -32009, 400. I don't speak that edition. | >a-version | no
+why: "Not found" and "not yours" look the same on purpose. Otherwise a stranger could learn which tasks exist.
+go: m-errors a-bindings
+@ a-version | Which edition? | flow | a2aversion
+say: Name the edition on every request. Only the first two numbers count.
+n: c agent 0,1 You; r agent 2,1 Agent; k card 1,2 Card
+> c>k | which editions? | Each address on the card names one.
+> c>r | A2A-Version: 1.0 | Say it each time.
+> r>c | fine | The rules of 1.0 apply. | ok
+> c>r | A2A-Version: 0.5 | An unknown one.
+> r>c | VersionNotSupported | A clear no. | no
+> c>r | (empty) | No label means 0.3, for old clients. | warn
+why: 1.0.0 and 1.0.1 speak the same language. A small fix must not break anyone.
+go: a-migrate a-headers r-a2a-1-0 m-version
+
+@ a-migrate | Moving from 0.3 to 1.0 | versus | a2aversion
+say: Version 1.0 broke a few things on purpose. Here is the main one.
+A: Old: 0.3
+n: a agent 0,1 Agent; b agent 2,1 Agent; p file 1,0 Part
+> a>b | message/send | Names had a slash.
+> a>p | a label: "kind" | Each part carried a label for its type.
+~ {"kind":"file","file":{"name":"a.png","mimeType":"image/png","fileWithBytes":"iVBOR…"}}
+> b>a | state: "working" | Small letters.
+B: New: 1.0
+n: a agent 0,1 Agent; b agent 2,1 Agent; p file 1,0 Part
+> a>b | SendMessage | One name in every binding. | ok
+> a>p | no label | The field that is present tells you the type. | ok
+~ {"raw":"iVBOR…","filename":"a.png","mediaType":"image/png"}
+> b>a | "TASK_STATE_WORKING" | Capitals, straight from the master file. | ok
+> a>a | read both for a while | During the move, accept old and new. | warn
+why: The label said the same thing twice, and it made the three bindings differ. One big break before "stable" was better than many later.
+go: a-parts a-version r-a2a-1-0
+== a-trust | a2a | Trust and growth | shield
+@ a-auth | How agents sign in | flow | a2aauth
+say: The card says how. You get the pass elsewhere. Then you show it each time.
+n: c agent 0,1 Your agent; k card 1,0 Card; id key 0,2 Sign-in service; r agent 2,1 Remote agent
+> c>k | how do I sign in? | securitySchemes tells you.
+> c>id | get a pass | Outside A2A, in the normal way.
+> id>c | pass | OAuth, a key or a certificate. | ok
+> c>r | message + pass in the header | Never inside the message. | key
+> r>r | who is it? may they? | It checks both, on every request.
+> r>c | 401 or 403 if not | No pass, or not allowed. | no
+why: Companies already have sign-in systems. A2A uses them as they are and invents nothing new.
+go: a-schemes a-authreq m-authflow
+@ a-schemes | Five kinds of key | tiles | a2aauth
+say: The same list that ordinary web services use.
+- key | API key | One secret text in a header, a cookie or the address. | | in
+- lock | HTTP | Basic or Bearer in the Authorization header. | | in
+- shield | OAuth 2.0 | Three flows: with a browser, machine to machine, or a code for devices with no browser. | >m-authflow | ok
+- person | OpenID Connect | Sign in with an identity service. | | ok
+- seal | Mutual TLS | Both sides show a certificate. | | ok
+why: Version 1.0 dropped two old OAuth flows that were no longer safe, implicit and password. It added the device code.
+go: a-auth a-card
+@ a-tenant | Many agents, one address | flow | tenancy
+say: A tenant label says which customer or agent you mean.
+n: c agent 0,1 You; g gate 1,1 agents.example.com; a agent 2,0 Agent for shop A; b agent 2,2 Agent for shop B
+> c>g | message, tenant: shop-b | The card told you this value.
+> g>b | this way | One door, many rooms. | ok
+> b>c | reply | The right agent answers.
+> c>g | tenant: shop-a? | You must use the value from your own card. | warn
+> g>c | is this really yours? | The agent checks your pass, not just the label. | no
+why: Giving a thousand small agents a thousand addresses would be costly.
+go: a-interfaces a-auth
+@ a-ext | Adding to A2A | flow | a2aext
+say: Each extra has a web address as its name. Both sides must agree.
+n: c agent 0,1 You; k card 1,0 Card; r agent 2,1 Agent; x puzzle 1,2 Extension
+> c>k | any extras? | The card lists them.
+> k>c | payments (required), maps | Some may be required. | warn
+> c>r | A2A-Extensions: …/payments | Ask for it in a header.
+> r>c | switched on | The agent repeats what it turned on. | ok
+> x>r | new data, rules or actions | Extras may add things, but they must not change the core.
+why: Banks, shops and hospitals need different extras. The core must fit all of them.
+go: a-exttypes vs-ap2 m-ext
+@ a-exttypes | Who makes the extras | tiles | a2aext
+say: Four groups. As of December 2026 none is official yet.
+- seal | Official | Accepted by the project. None so far. | | ok
+- gear | Experimental | Being tried out: live audio, media type schemas, structured input, shared tasks and new sign-in ideas. | | warn
+- book | Example | Made to show how it is done. | | in
+- person | Independent | Run by others: payments such as AP2 and x402, and screens such as A2UI. | >vs-ap2 | in
+why: Trying things outside the core keeps the core calm.
+go: a-ext p-a2a
+
+== a-whole | a2a | The whole journey | map
+@ a-journey | A2A from start to finish | flow | choosing
+say: Everything you have seen, in one job. Tap any part to go back to it.
+n: you person 0,0 You; c agent 0,1 Your agent >a-actors; k card 2,0 Agent Card >a-card; r agent 2,1 Repair agent >a-opaque; t ticket 1,2 Task >a-task; a box 2,2 Report >a-artifact
+> you>c | 1. My car rattles | You ask your own agent.
+> c>k | 2. who can help? | It reads the card.
+> k>c | 3. skills, address, sign-in | It picks a door and gets a pass. | ok
+> c>r | 4. SendMessage | "My car rattles."
+> r>t | 5. open task-9 | Real work gets a ticket.
+> r>c | 6. working | You may go now. | dash
+> r>c | 7. input required: a photo? | It needs more. | warn
+> c>r | 8. photo, task-9 | A file part.
+> r>a | 9. write report | The result is an artifact.
+> r>c | 10. push: completed | It calls you back. | ok
+> c>you | 11. Loose clamp | Finished.
+why: Two companies worked together. Neither had to show the other how it works inside.
+go: a-ops m-journey vs-shop
+@ a-schema-tour | How it all hangs together | stack | card task message part
+say: Open one, and you find the next one inside.
+- folder | Context | Holds many tasks and messages. | >a-context
+- ticket | Task | Holds a status, artifacts and a history. | >a-task
+- flag | Status | Holds a state, a note and a time. | >a-states
+- box | Artifact | Holds parts. | >a-artifact
+- chat | Message | Holds parts. | >a-message
+- puzzle | Part | Holds exactly one thing: text, raw, url or data. | >a-parts
+why: The same small piece, the part, is used in talk and in results. Learn it once and use it everywhere.
+go: a-nouns a-parts
+
+== a-soon | a2a | Coming in 1.1 | flag
+@ a-1-1 | What 1.1 brings | tiles | a2ahistory
+say: A release candidate came out on 29 October 2026. It is not final yet.
+- bolt | SendLiveMessage | Both sides talk on one open line, at the same time. | >a-live | out
+- list | generation | A counter on each task. It goes up by one with every change. | >a-gen | in
+- scroll | timeline | One ordered record of everything. It replaces history, which goes away in 2.0. | >a-gen | in
+- box | Client artifacts | The asking side can hand over files as artifacts too. | >a-artifact | ok
+- book | AI Catalog | The preferred way to find an agent's card. | >a-discover | ok
+- eye | GET to subscribe | Joining a live view becomes a simple GET. | >a-resub | in
+why: 1.0 was about being stable. 1.1 is about being live.
+go: a-live a-gen f-a2a-roadmap
+@ a-live | Talking at the same time | versus | streaming
+say: Like moving from walkie-talkies to a phone call.
+A: Today: 1.0
+n: c agent 0,1 You; r agent 2,1 Agent
+> c>r | message | You speak once…
+> r>c | update | …and then only listen. | dash
+> r>c | update | It keeps talking. | dash
+> c>r | new request to interrupt | To add something, you open a second line. | warn
+B: Next: 1.1 draft
+n: c agent 0,1 You; r agent 2,1 Agent
+> c>r | SendLiveMessage | One line, open both ways.
+> r>c | update | It talks. | dash
+> c>r | wait, use the blue one | You interrupt on the same line. | ok
+> r>c | OK, blue | It adapts at once. | dash
+why: Voice agents and long joint work need give and take, not turns.
+go: a-1-1 a-stream
+@ a-gen | A counter that never lies | flow | listtasks
+say: Each change adds one. Then you can tell if you missed anything.
+n: c agent 0,1 You; r agent 2,1 Agent; t ticket 1,2 task-9
+> r>t | created: generation 1 | A new task starts at 1.
+> r>t | status change: 2 | Plus one.
+> r>t | new artifact: 3 | Plus one.
+> c>r | I last saw 1 | You come back after a break.
+> r>c | here are 2 and 3 | You get exactly what you missed. | ok
+> c>r | change it, only if it is still 3 | Safe edits, even with two people working. | key
+why: Clocks can disagree. A counter cannot.
+go: a-1-1 a-resub

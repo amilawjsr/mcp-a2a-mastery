@@ -1,0 +1,375 @@
+== vs-both | vs | MCP or A2A? | scale
+@ vs-main | MCP and A2A, side by side | duel | vsmcp
+say: Not rivals. One reaches down to tools. One reaches across to other agents.
+A: MCP
+n: a agent 1,0 Your agent >m-cast; t tool 0,2 Tool >m-tool-call; d db 2,2 Data >m-resources
+> a>t | tools/call | A clear command with fixed blanks.
+> t>a | result | One clear answer. | ok
+> a>d | resources/read | Or a piece of data.
+B: A2A
+n: a agent 0,1 Your agent >a-actors; b agent 2,1 Another agent >a-opaque
+> a>b | SendMessage | A goal in plain words.
+> b>a | input required: which one? | It can ask back. | warn
+> a>b | the blue one | You talk. | in
+> b>a | artifact | Hours later, a finished result. | ok
+| Question | MCP | A2A
+| Direction | Down, to tools and data | Across, to other agents
+| Other side is | Predictable. It does what it is told | Independent. It thinks for itself
+| You send | A name and exact values | A message in plain words
+| Memory | None in the core | Tasks and contexts
+| Describes itself with | server/discover | Agent Card
+| Long work | Tasks extension | Built in
+| On the wire | JSON-RPC over stdio or HTTP | JSON-RPC, gRPC or HTTP+JSON
+| Started by | Anthropic, November 2024 | Google, April 2025
+| Home today | Agentic AI Foundation | Agentic AI Foundation
+| Newest edition | 2026-07-28 | 1.0.1 (1.1 is a candidate)
+why: Most real systems use both: MCP inside each agent, and A2A between agents.
+go: vs-choose vs-shop s-two
+@ vs-choose | Which one do I need? | flow | choosing
+say: Follow your answer. This is this app's own guide, not an official rule.
+n: q person 1,0 Your job; a flag 0,1 Fixed values in, one result out?; b flag 2,1 Talk, judgement or days of work?; m tool 0,2 Use MCP >m-one-line; x agent 2,2 Use A2A >a-colleague
+> q>a | look up a price | A simple, clear action…
+> a>m | yes | …is a tool. | in
+> q>b | plan a marketing campaign | Someone must think, ask and decide…
+> b>x | yes | …so it is a colleague. | out
+> a>b | not sure? | If it is your own small helper, start with a tool. It is less work. | warn
+why: Making everything an agent adds cost. Making everything a tool loses the talk.
+go: vs-main vs-tasks
+@ vs-shop | Both together: a repair shop | flow | repairshop
+say: The example from the A2A documents. Agents talk, and tools work.
+n: c person 0,0 Customer; m agent 1,0 Shop manager agent; w agent 1,1 Mechanic agent; s tool 0,2 Scanner >m-tool-call; l tool 1,2 Car lift >m-tool-call; p agent 2,1 Parts supplier's agent >a-opaque
+> c>m | A2A: my car rattles | People and agents talk.
+> m>c | A2A: send a video? | It asks back. | out
+> m>w | A2A: please look at this car | One agent to another. | out
+> w>s | MCP: scan for errors | A tool with a clear answer. | in
+> s>w | P0300 | A fault code.
+> w>l | MCP: raise 2 metres | An exact command. | in
+> w>p | A2A: part 123 in stock? | Another company's agent. | out
+> p>w | A2A: yes, tomorrow | Its stock system stays hidden. | ok
+why: Look at the sentences. Exact commands go to tools. Open questions go to agents.
+go: vs-main a-journey m-journey
+@ vs-tasks | Two kinds of task | duel | taskext task
+say: Both protocols have "tasks". They are close cousins, not twins.
+A: MCP Tasks extension
+n: a app 0,1 App; b server 2,1 Server
+> a>b | tools/call | An ordinary tool call…
+> b>a | ticket | …that takes a long time.
+> a>b | tasks/get | Ask again later.
+> b>a | result of that call | The ticket stands for one answer. | ok
+B: A2A task
+n: a agent 0,1 Agent; b agent 2,1 Agent; f folder 1,2 Context
+> a>b | message | A goal.
+> b>f | task in a context | It belongs to a longer story.
+> b>a | question, news, artifacts | It talks while it works. | dash
+> b>a | completed | And it may make several things. | ok
+| Question | MCP Tasks | A2A tasks
+| Part of the core? | No, an opt-in extension | Yes, the central object
+| States | 5: working, input_required, completed, failed, cancelled | 8: also submitted, rejected and auth required
+| Follow it by | Asking: tasks/get | Asking, streaming or call-backs
+| Holds | The result of one request | Status, history and artifacts
+| Spelling | cancelled | canceled
+why: MCP added a ticket to a tool. A2A built everything around the ticket.
+go: m-tasks a-task a-states
+
+== vs-land | vs | The whole landscape | map
+@ vs-layers | Who does which job | stack | neighbours
+say: Most "rivals" sit on a different floor. Tap a floor.
+- person | Agent and you | AG-UI, A2UI and MCP Apps draw what you see. | >vs-agui
+- code | Editor and coding agent | Agent Client Protocol. | >vs-editor
+- agent | Agent and agent | A2A, ANP, and once IBM's ACP. | >a-colleague
+- tool | Agent and tool | MCP, UTCP, WebMCP and NLWeb. | >m-one-line
+- book | Know-how | Agent Skills and AGENTS.md. | >vs-skills
+- coin | Money and shopping | AP2, x402, UCP and Agentic Commerce Protocol. | >vs-ap2
+- mail | Safe delivery | AGNTCY SLIM carries messages for others. | >vs-slim
+why: Ask first: who is talking to whom? Then the long list of names becomes simple.
+go: vs-table-mcp vs-table-a2a
+@ vs-acp3 | Three things called ACP | tiles | neighbours
+say: The same three letters, for three different things. Check which one people mean.
+- code | Agent Client Protocol | An editor talks to a coding agent. Alive, and used by Zed and JetBrains. | >vs-editor | ok
+- agent | Agent Communication Protocol | IBM's agent-to-agent protocol. It merged into A2A in August 2025. | >vs-ibm | no
+- coin | Agentic Commerce Protocol | Shopping with an agent. From OpenAI and Stripe. | >vs-commerce | in
+why: Many articles mix these up. Now you will not.
+go: vs-layers vs-table-a2a
+
+== vs-mcp | vs | MCP and its neighbours | plug
+@ vs-table-mcp | MCP's neighbours at a glance | tiles | neighbours
+say: Green works beside MCP. Yellow overlaps with it. Tap one to see how it works.
+- code | Plain function calling | Built into model APIs. MCP feeds it. | >vs-plain | ok
+- web | OpenAPI | Describes web services for programmers. | >vs-openapi | ok
+- bolt | UTCP | Calls the tool directly, with no server in between. | >vs-utcp | warn
+- window | WebMCP | Tools inside a web page. | >vs-webmcp | ok
+- search | NLWeb | Ask a website in plain words. | >vs-nlweb | ok
+- book | Agent Skills, AGENTS.md | Written know-how in files. | >vs-skills | warn
+- pen | Agent Client Protocol | Editors and coding agents. | >vs-editor | ok
+- eye | AG-UI and A2UI | From the agent to your screen. | >vs-agui | ok
+why: As of 29 December 2026. The colours are this app's judgement, based on each project's own documents.
+go: vs-layers vs-main
+@ vs-plain | MCP and plain function calling | duel | toolcall mcpline
+say: Function calling lets a model ask. MCP decides where the tools come from.
+A: Function calling
+n: m model 0,1 Model; a app 1,1 One app; f code 2,1 Its own code
+> a>m | my 3 functions | The app's builder writes each one.
+> m>a | run this one | The model asks.
+> a>f | run | The code lives inside this app only.
+B: With MCP
+n: m model 0,1 Model; a app 1,1 Any app; s1 server 2,0 Server 1; s2 server 2,2 Server 2
+> a>s1 | tools/list | The tools live outside.
+> a>s2 | tools/list | Anyone can write them.
+> a>m | all of them | The app passes them on through function calling.
+> m>a | run this one | The model's side stays the same. | ok
+| Question | Function calling | MCP
+| What it is | A feature of a model's API | An open protocol
+| Tools live | Inside one app | In servers that any app can use
+| Add a tool | Change the app | Connect a server
+| Best for | One app with a few own functions | Many apps and many tools
+| Together? | MCP uses it to talk to the model | Yes, always
+why: If only your own app needs the function, you may not need MCP.
+go: s-hands m-tools-list
+@ vs-openapi | MCP and OpenAPI | duel | neighbours
+say: OpenAPI describes a web service. MCP lets a model use it well.
+A: OpenAPI
+n: d person 0,1 Programmer; f file 1,1 API description; s cloud 2,1 Web service
+> d>f | read 200 endpoints | Written for programmers.
+> d>s | GET /orders?id=7 | They write the code that calls it.
+B: MCP
+n: m model 0,1 Model; s server 1,1 MCP server; w cloud 2,1 Web service
+> s>m | 5 clear tools | Written for models: fewer and bigger steps.
+> m>s | find_my_order | It picks by meaning.
+> s>w | GET /orders?id=7 | The server calls the same service. | ok
+| Question | OpenAPI | MCP
+| Written for | Programmers and code generators | Models and AI apps
+| Since | 2014, first as Swagger. Newest is 3.2.1 | November 2024
+| Works while running? | No, it is a description | Yes, a live talk
+| Can ask you back? | No | Yes
+| Together? | Many MCP servers wrap an OpenAPI service | Yes
+why: Turning every endpoint into a tool gives the model too much to read. Good servers offer a few clear ones.
+go: m-tool-anatomy vs-utcp
+@ vs-utcp | MCP and UTCP | duel | neighbours
+say: UTCP hands over a manual and steps aside.
+A: UTCP
+n: a agent 0,1 Agent; m book 1,0 Manual; t cloud 2,1 The tool itself
+> a>m | read the manual | It says how to call the tool.
+> a>t | call it directly | HTTP, command line, WebSocket or others. No middleman. | ok
+> t>a | answer | Quick, because nothing sits in between.
+B: MCP
+n: a app 0,1 App; s server 1,1 MCP server; t cloud 2,1 The tool
+> a>s | tools/call | One way to call everything.
+> s>t | does the work | The server hides the details.
+> s>a | answer | The server can also check, log and ask you back. | ok
+| Question | UTCP | MCP
+| In the middle | Nothing | A server
+| The agent must know | Each tool's own way of calling | Only MCP
+| Extra software | None for the tool's owner | A server to write and run
+| Asking the user, listening for news | Not its job | Built in
+| Age and size | Since July 2025. About 345 stars | Since November 2024. About 10,000 stars
+| Together? | UTCP has a plugin for calling MCP tools | Yes
+why: Fewer parts means faster. A shared server means more control. It is a real choice.
+go: vs-openapi m-tool-call
+@ vs-webmcp | MCP and WebMCP | duel | neighbours
+say: WebMCP lets an open web page offer tools to the browser's agent.
+A: WebMCP
+n: p web 1,1 Web page; b agent 0,1 Agent in the browser; y person 2,1 You, watching
+> p>b | tool: add-todo | The page registers a JavaScript function.
+> b>p | run it | It uses the page that you have open.
+> p>y | the page changes | You see it happen. | ok
+B: MCP
+n: a app 0,1 AI app; s server 2,1 Server
+> a>s | tools/call | No page has to be open.
+> s>a | result | It works in the background. | ok
+| Question | WebMCP | MCP
+| Runs in | A tab in your browser | A separate program or cloud
+| Uses your login | Yes, the page's own | Its own sign-in
+| Needs an open page | Yes | No
+| Made by | A W3C community group | The MCP project
+| Status | Trials in Chrome 149 and Edge 150. Still changing | Stable
+| Together? | Related in idea, not the same protocol | Yes
+why: Today agents click around like clumsy people. A page that offers tools is safer and faster.
+go: vs-nlweb m-origin
+@ vs-nlweb | MCP and NLWeb | duel | neighbours
+say: NLWeb gives a website one question box, for people and for agents.
+A: NLWeb
+n: p person 0,0 Visitor; a agent 0,2 Agent; s web 2,1 Website with NLWeb
+> p>s | vegan dinner ideas? | People ask in plain words.
+> a>s | ask("vegan dinner") | So do agents, by the same method.
+> s>a | items in Schema.org form | Structured results. | ok
+B: MCP
+n: a agent 0,1 Agent; s server 2,1 Any MCP server
+> a>s | tools/call | Any kind of action, not just asking.
+> s>a | result | It is wider and more general. | ok
+| Question | NLWeb | MCP
+| Job | Ask a site about its content | Anything a tool can do
+| Main method | ask | Ten core methods
+| Answers | JSON with Schema.org names | Any content
+| Together? | Every NLWeb site is also an MCP server | Yes
+why: It is a good example of building on MCP and not against it.
+go: vs-webmcp m-resources
+@ vs-skills | MCP and skills in files | duel | skills
+say: A skill is a page of advice. MCP is a live connection.
+A: Skills and AGENTS.md
+n: a agent 0,1 Agent; f book 2,1 SKILL.md; c code 1,2 Command line
+> a>f | read when needed | Only text files, and no server.
+> f>a | step by step… | It teaches a way of working.
+> a>c | runs normal commands | The agent uses tools that are there already. | ok
+B: MCP
+n: a app 0,1 App; s server 2,1 Server; k key 1,2 Sign-in
+> a>k | sign in | Safe access to other people's systems.
+> a>s | tools/call | Live data and real actions. | ok
+> s>a | even skills | A server can now deliver skills as well. | ok
+| Question | Skills, AGENTS.md | MCP
+| What it is | Files with instructions | A protocol
+| Needs | A place to read files, often a command line | An app that speaks MCP
+| Good at | Teaching steps and house rules | Reaching systems with sign-in
+| Home | Agentic AI Foundation, as separate projects | Agentic AI Foundation
+| Together? | Yes: MCP's Skills extension | Yes
+why: Some coding agents do well with files and commands alone. MCP matters more when sign-in, safety and many users matter.
+go: m-skills vs-editor
+@ vs-editor | MCP and Agent Client Protocol | duel | neighbours
+say: One joins editors to coding agents. The other joins agents to tools.
+A: Agent Client Protocol
+n: e window 0,1 Code editor; a agent 2,1 Coding agent
+> e>a | fix this bug | The editor is the client.
+> a>e | plan, changes, "may I?" | The agent shows its work in the editor. | dash
+> e>a | yes | You approve in the editor. | ok
+B: MCP
+n: a agent 0,1 Coding agent; s server 2,1 Tools
+> a>s | tools/call | The same agent uses MCP for its tools.
+> s>a | result | They stack neatly. | ok
+| Question | Agent Client Protocol | MCP
+| Joins | Editor and coding agent | AI app and tools
+| Started by | Zed, June 2025. Now also JetBrains | Anthropic
+| Messages | JSON-RPC, mostly over stdio | JSON-RPC over stdio or HTTP
+| Version | 1 is stable, 2 is in progress | 2026-07-28
+| Together? | Yes, in the same agent | Yes
+why: Without it, each editor would need special code for each agent. It is the cable mess again.
+go: s-cables vs-acp3
+@ vs-agui | MCP Apps, AG-UI and A2UI | duel | apps
+say: Three ways for an agent to show you something.
+A: AG-UI and A2UI
+n: g agent 0,1 Agent; a window 2,1 Your app's screen
+> g>a | event: text, text, tool… | AG-UI: a live stream of events from the agent. | dash
+> g>a | "draw a card with two buttons" | A2UI: a description of the screen, as data. | ok
+> a>g | button pressed | It goes both ways.
+B: MCP Apps
+n: s server 0,1 MCP server; a app 1,1 Chat app; w window 2,1 Mini web page
+> s>a | a small web page | The tool brings its own screen.
+> a>w | locked box | The app shows it safely. | ok
+| Question | AG-UI | A2UI | MCP Apps
+| Carries | Events from a running agent | A screen described as data | A ready web page
+| Who draws | Your app | Your app, in its own style | The page itself, in a box
+| Started | May 2025, around CopilotKit | September 2025, at Google | January 2026
+| Together? | Can carry A2UI and MCP Apps | Travels over AG-UI or A2A | Needs an MCP server
+why: AG-UI is the pipe. A2UI and MCP Apps are things you can send through it.
+go: m-apps vs-layers
+
+== vs-a2a | vs | A2A and its neighbours | agent
+@ vs-table-a2a | A2A's neighbours at a glance | tiles | neighbours
+say: Green works beside A2A. Yellow overlaps. Red has ended. Tap one.
+- tool | Agent as an MCP tool | A shortcut for simple helpers. | >a-colleague | warn
+- agent | IBM's ACP | The same goal. It joined A2A. | >vs-ibm | no
+- web | ANP | Agents that find each other with no centre. | >vs-anp | warn
+- mail | AGNTCY SLIM | A safe road that can carry A2A. | >vs-slim | ok
+- eye | AG-UI | From the agent to your screen. | >vs-agui | ok
+- coin | AP2 and x402 | Paying. They plug into A2A. | >vs-ap2 | ok
+- box | UCP and Agentic Commerce | Shopping. | >vs-commerce | ok
+why: As of 29 December 2026. The colours are this app's judgement, based on each project's own documents.
+go: vs-layers vs-acp3
+@ vs-ibm | A2A and IBM's ACP | duel | a2ahistory
+say: Two teams had the same idea. They chose to join.
+A: ACP, spring 2025
+n: a agent 0,1 Agent; b agent 2,1 Agent
+> a>b | REST call | Plain web requests, simple to try.
+> b>a | answer | Built for the BeeAI project at IBM.
+B: One standard since August 2025
+n: a agent 0,1 ACP people; b agent 2,1 A2A people; f flag 1,2 A2A
+> a>f | join | The ACP team moved to A2A.
+> b>f | welcome | IBM took a seat on the steering committee. | ok
+| Question | ACP (IBM) | A2A
+| Status | Archived. Last release in August 2025 | Active
+| Style | REST first | Three bindings. HTTP+JSON is one of them
+| Governed by | Linux Foundation AI & Data | Agentic AI Foundation
+| What to do | Move to A2A | Use it
+why: One good standard beats two. Builders do not have to choose.
+go: a-bindings p-a2a
+@ vs-anp | A2A and ANP | duel | neighbours
+say: A2A trusts websites and companies. ANP wants every agent to own its identity.
+A: ANP
+n: a agent 0,1 Agent; b agent 2,1 Agent; d card 1,0 Its own identity (DID); l lock 1,2 Sealed talk
+> a>d | who are you, really? | Each agent has a decentralised id (W3C DID).
+> d>a | proven | No sign-in company is needed. | ok
+> a>l | encrypted end to end | Only the two of them can read it.
+> l>b | message | Built for an open web of agents.
+B: A2A
+n: a agent 0,1 Agent; b agent 2,1 Agent; k card 1,0 Agent Card; s key 1,2 Sign-in service
+> a>k | read the card | At a known web address.
+> a>s | get a pass | Existing sign-in systems. | ok
+> a>b | message | It fits what companies already run.
+| Question | ANP | A2A
+| Identity | Decentralised ids (did:wba, did:web) | OAuth, keys and certificates
+| Privacy | End-to-end encryption in the design | HTTPS, plus what you add
+| Aims at | An open web of agents | Companies working together
+| Newest | 1.2, September 2026 | 1.0.1, May 2026
+| Size | About 1,500 stars | About 27,000 stars
+| Together? | Different views, with some overlap | –
+why: It is an old question of the internet: trust known organisations, or trust mathematics?
+go: a-auth a-signed
+@ vs-slim | A2A and AGNTCY SLIM | duel | neighbours
+say: SLIM is a road. A2A is a language spoken on it.
+A: A2A over the web
+n: a agent 0,1 Agent; b agent 2,1 Agent
+> a>b | HTTPS | One sender and one receiver.
+> b>a | HTTPS | Each agent needs an address that others can reach.
+B: A2A over SLIM
+n: a agent 0,1 Agent; r branch 1,1 SLIM router; b agent 2,0 Agent; c agent 2,2 Agent
+> a>r | sealed message | The router can't read it. | key
+> r>b | to a group | One message for many.
+> r>c | to a group | Agents need no public address. | ok
+| Question | SLIM | A2A
+| Job | Deliver messages safely | Say what the messages mean
+| Encryption | End to end (MLS) | HTTPS
+| Groups | Yes | One to one
+| Home | AGNTCY, Linux Foundation, July 2025 | Agentic AI Foundation
+| Together? | Yes: SLIMRPC is an experimental A2A binding | Yes
+why: Layers again. You can change the road and keep the language.
+go: a-bindings vs-layers
+
+== vs-pay | vs | Money and shopping | coin
+@ vs-ap2 | AP2: proof that you agreed | flow | neighbours
+say: When an agent buys, who said yes? AP2 keeps signed proof.
+n: y person 0,0 You; a agent 0,1 Shopping agent; s agent 2,1 Shop's agent >a-actors; p coin 1,2 Payment
+> y>a | shoes, under 100 euros | You set the limits and sign them. | key
+> a>s | A2A: offers? | The agents talk.
+> s>a | 89 euros | An offer.
+> y>a | yes, this one | Or you agree in advance, within limits. | ok
+> a>p | signed proof + order | The proof goes with the payment.
+> p>s | paid | If there is a dispute, the signatures show who agreed to what. | ok
+why: Cards were made for people who click. AP2 came from Google in September 2025, works with many kinds of payment, and can plug into A2A.
+go: a-exttypes vs-x402
+@ vs-x402 | x402: pay for one request | flow | neighbours
+say: The web has had an unused code for thirty years: 402, Payment Required.
+n: a agent 0,1 Agent; s cloud 2,1 Paid service; f coin 1,2 Payment helper
+> a>s | GET /report | A normal request.
+> s>a | 402: 0.01, pay here | The price is in the reply. | no
+> a>s | same request + payment | The agent pays and asks again. | key
+> s>f | is it good? | A helper checks it and settles it.
+> f>s | settled | Money has moved. | ok
+> s>a | the report | No account and no monthly plan. | ok
+why: Agents may need a thousand tiny things from a thousand sites. Nobody wants a thousand accounts.
+go: vs-ap2 vs-commerce
+@ vs-commerce | UCP and Agentic Commerce | duel | neighbours
+say: Two ways to let an agent fill a basket and check out.
+A: Agentic Commerce Protocol
+n: y person 0,0 You; c app 0,1 AI assistant; m house 2,1 Shop
+> y>c | buy this | You shop inside the assistant.
+> c>m | checkout + safe payment token | The shop stays the seller. | ok
+B: Universal Commerce Protocol
+n: a agent 0,1 Any agent; p card 1,0 Shop's profile; m house 2,1 Shop
+> a>p | what can this shop do? | The shop lists its abilities.
+> a>m | checkout | Over REST, MCP or A2A, as the shop likes. | ok
+| Question | Agentic Commerce Protocol | UCP
+| Kept by | OpenAI and Stripe | The UCP project
+| First seen | September 2025 | December 2025
+| Status | Beta. Newest edition is 2026-04-17 | Newest edition is 2026-08-25
+| Works over | Web calls, and MCP since April 2026 | REST, MCP or A2A
+| Payments | Payment tokens from providers | Payment providers. Supports AP2
+why: Both sit above MCP and A2A. They say what "checkout" means, not how agents talk.
+go: vs-ap2 vs-acp3

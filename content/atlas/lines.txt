@@ -1,0 +1,33 @@
+# feature | lane | from | deprecated | removed | scene     (dates; empty = still here)
+Tools | mcp | 2024-11-05 | | | m-tool-call
+Resources | mcp | 2024-11-05 | | | m-resources
+Prompts | mcp | 2024-11-05 | | | m-prompts
+stdio | mcp | 2024-11-05 | | | m-stdio
+Handshake and sessions | mcp | 2024-11-05 | | 2026-07-28 | m-stateless
+Sampling | mcp | 2024-11-05 | 2026-07-28 | | m-sampling
+Roots | mcp | 2024-11-05 | 2026-07-28 | | m-old-features
+Logging | mcp | 2024-11-05 | 2026-07-28 | | m-old-features
+HTTP+SSE | mcp | 2024-11-05 | 2025-03-26 | | m-old-http
+Streamable HTTP | mcp | 2025-03-26 | | | m-http
+Sign-in (OAuth) | mcp | 2025-03-26 | | | m-authflow
+Dynamic registration | mcp | 2025-03-26 | 2026-07-28 | | m-register
+Batches | mcp | 2025-03-26 | | 2025-06-18 | r-mcp-2025-06-18
+Tool hints | mcp | 2025-03-26 | | | m-hints
+Elicitation | mcp | 2025-06-18 | | | m-elicit
+Structured results | mcp | 2025-06-18 | | | m-structured
+Tasks in the core | mcp | 2025-11-25 | | 2026-07-28 | m-tasks
+Tasks extension | mcp | 2026-07-28 | | | m-tasks
+MCP Apps extension | mcp | 2026-01-26 | | | m-apps
+server/discover | mcp | 2026-07-28 | | | m-discover
+Ask again (MRTR) | mcp | 2026-07-28 | | | m-mrtr
+subscriptions/listen | mcp | 2026-07-28 | | | m-listen
+Agent Card | a2a | 2025-05-19 | | | a-card
+Tasks and artifacts | a2a | 2025-05-19 | | | a-task
+Streaming | a2a | 2025-05-19 | | | a-stream
+Call-backs | a2a | 2025-05-19 | | | a-push
+kind labels | a2a | 2025-05-19 | | 2026-03-12 | r-a2a-1-0
+Extensions | a2a | 2025-06-09 | | | a-ext
+gRPC and HTTP+JSON | a2a | 2025-06-09 | | | a-bindings
+Signed cards | a2a | 2025-07-30 | | | a-signed
+ListTasks | a2a | 2026-03-12 | | | a-list
+Tenants | a2a | 2026-03-12 | | | a-tenant

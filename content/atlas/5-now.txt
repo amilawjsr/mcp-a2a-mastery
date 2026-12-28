@@ -1,0 +1,136 @@
+== p-who | now | Who decides | person
+@ p-mcp | The people behind MCP | tiles | mcpgov
+say: Seats belong to people, not companies. As listed on 14 December 2026.
+- person | David Soria Parra | Lead maintainer. One of the two who invented MCP. | | in
+- person | Den Delimarsky | Lead maintainer. | | in
+- person | Caitie McCaffrey | Core maintainer. | | ok
+- person | Clare Liguori | Core maintainer. | | ok
+- person | Kurtis Van Gent | Core maintainer. | | ok
+- person | Nick Cooper | Core maintainer. | | ok
+- person | Paul Carleton | Core maintainer. | | ok
+- person | Peter Alexander | Core maintainer. | | ok
+- flag | Justin Spahr-Summers | Emeritus. The other inventor of MCP. | | warn
+- flag | Also emeritus | Basil Hosmer, Inna Harper, Jerome Swannack, Che Liu and Nick Aldridge. | | warn
+- team | 2,500+ contributors | Counted at MCP's second birthday, in November 2026. | | in
+why: Lead maintainers have the last word. If they say no, they are expected to explain it in public.
+go: p-sep p-groups f-release
+@ p-sep | How MCP changes | flow | mcpgov
+say: Every big change is a public paper called a SEP.
+n: y person 0,0 Anyone; g team 1,0 Working group; d pen 2,0 Draft; r eye 2,1 In review; c person 1,1 Core maintainers; a check 0,1 Accepted; f seal 0,2 Final
+> y>g | an idea | Bring it to the group for that area.
+> g>d | we back it | A group must sponsor it.
+> d>r | ready | The sponsor sends it in.
+> r>c | decide | Core maintainers vote.
+> c>d | not yet | It may come back with comments. | warn
+> c>a | yes | Accepted, but not done. | ok
+> a>f | proof | With the text, working code and tests ready, it is final. | ok
+why: SEP means Specification Enhancement Proposal. Its number is the number of its pull request on GitHub.
+go: p-groups p-principles f-mcp-roadmap
+@ p-principles | Eight values behind the choices | tiles | mcpdesign
+say: When two good ideas clash, these decide.
+- branch | Convergence over choice | One good way is better than five. | >m-http | in
+- puzzle | Composability over specificity | Small blocks beat one block for each case. | >m-ext | in
+- plug | Interoperability over optimization | Working together beats being fastest. | >vs-utcp | in
+- shield | Stability over velocity | Moving slowly is better than breaking people. | >f-clock | in
+- model | Capability over compensation | Do not build around today's weak models. They improve. | | in
+- check | Demonstration over deliberation | Show working code, not only arguments. | >p-sep | in
+- tool | Pragmatism over purity | Useful beats perfect. | | in
+- globe | Standardization over innovation | Write down what already works. | | in
+why: Read any argument about MCP with this list beside you. You will see which values are pulling.
+go: m-principles p-sep
+@ p-groups | Groups that do the work | tiles | mcpgov
+say: Anyone can join. Each group owns one area.
+- bell | Tasks & Events | Long work and wake-up calls. | >m-tasks | in
+- web | Transports | How messages travel. | >m-http | in
+- tool | Core Primitives | Tools, resources and prompts. | >m-control | in
+- book | Skills over MCP | Know-how from servers. | >m-skills | in
+- window | Apps | Screens in the chat. | >m-apps | in
+- card | Server Card | Finding servers. | >m-cards | in
+- list | Registry | The public list. | >m-registry | in
+- search | Progressive Disclosure | Showing tools bit by bit. | >m-progressive | in
+- folder | File Uploads, Filesystems | Moving and reading files. | | in
+- code | SDK, Inspector, Infrastructure | The tools for builders. | | in
+- branch | Interceptors, Governance | Checks on the way, and the rules of the project. | | in
+- team | Interest groups | Agents, auth, enterprise, finance, science, security and tool annotations. | | ok
+why: Interest groups talk about problems. Working groups build the answers.
+go: p-sep p-mcp
+@ p-a2a | The table of nine | tiles | a2agov
+say: A2A is steered by companies. Each has one seat and one vote.
+- person | Google | Todd Segal | | out
+- person | Microsoft | Darrel Miller | | out
+- person | Cisco | Luca Muscariello | | out
+- person | AWS | Abhimanyu Siwach | | out
+- person | Salesforce | Stephen Petschulat | | out
+- person | ServiceNow | Sugandh Rakha | | out
+- person | SAP | Sivakumar N. | | out
+- person | IBM | Stefano Maestri | | out
+- person | Bloomberg | Vinay Ramesh. Joined on 20 October 2026. | | ok
+- team | 150+ organisations | They support the project. | | in
+why: Rivals share one table, so nobody can bend the rules alone. As listed in December 2026.
+go: p-a2a-change p-aaif
+@ p-a2a-change | How A2A changes | flow | a2agov
+say: Ideas start on GitHub. The committee has the last word.
+n: y person 0,0 Anyone; i chat 1,0 Issue on GitHub; m team 2,0 Maintainers; t scale 2,1 Steering committee; p file 1,1 a2a.proto; r flag 0,1 Release
+> y>i | an idea | Open to everyone.
+> i>m | discuss | Maintainers shape it.
+> m>t | vote | Half the seats must be present. A majority wins.
+> t>p | yes | The master file changes first. | ok
+> p>r | release | The text, SDKs and tests follow, and a new version comes out. | ok
+why: The .proto file is the single source. The documents are made to agree with it.
+go: p-a2a a-ext
+@ p-aaif | One home for both | tiles | aaif
+say: The Agentic AI Foundation, under the Linux Foundation. Ten projects live here.
+- plug | MCP | From Anthropic. A founding project, in December 2025. | >m-one-line | in
+- agent | A2A | From Google. It joined in August 2026. | >a-colleague | out
+- robot | goose | An open agent, from Block. A founding project. | | ok
+- file | AGENTS.md | Notes for coding agents, from OpenAI. A founding project. | >vs-skills | ok
+- book | Agent Skills | A format for know-how. | >vs-skills | ok
+- gate | agentgateway | A gateway for agents and tools. | >m-headers | ok
+- branch | Agent Router | Sends requests to models and tools. | | ok
+- chat | Open Responses | A shared format for model APIs. | | ok
+- gear | OpenEnv | Places to train agents. | | ok
+- box | OpenSandbox | Safe boxes to run code in. | >m-codemode | ok
+why: Big companies build on a standard only if a rival cannot change it alone.
+go: p-mcp p-a2a now-timeline
+
+== f-next | now | What comes next | flag
+@ f-release | The road to 30 March 2027 | stack | mcpgov
+say: MCP now ships twice a year, like a train with a timetable.
+- pen | Planning | August 2026. Choose the big goals. Done. | >f-mcp-roadmap
+- eye | Review | Since the end of September 2026. Proposals are judged. | >p-sep
+- lock | Soft freeze | Mid January 2027. No new ideas after this. |
+- code | Test kits | Mid February 2027. Betas of the main SDKs. |
+- shield | Hard freeze | End of February 2027. Only serious fixes. |
+- flag | Release | 30 March 2027. The next one is 28 September 2027. | >now-timeline
+why: Dates that you know in advance let companies plan. The middle dates here are worked out from the official schedule.
+go: f-mcp-roadmap p-sep
+@ f-mcp-roadmap | MCP's five big goals | tiles | mcpgov
+say: From the roadmap of August 2026. These are plans, not promises.
+- bell | Agent messaging | Events pushed by servers, and tasks that fit together well. | >m-events | in
+- web | One way to travel | Speak HTTP even on your own computer. Better caching with ETags. | >m-stdio | in
+- key | Agents with an identity | Passes that cannot be stolen (DPoP), and agents that act for you. | >m-ent | in
+- tool | Better basics | A clearer shape for results. Finding tools bit by bit. | >m-structured | in
+- code | Easier building | SDKs partly generated from the specification itself. | | in
+why: The pattern is clear: from chat helper to independent worker.
+go: f-release m-progressive m-tasks
+@ f-a2a-roadmap | A2A's next steps | tiles | a2ahistory
+say: From the roadmap of 15 September 2026.
+- flag | Version 1.1 | Timeline, generation counter and a sturdier core. A candidate is out. | >a-1-1 | out
+- bolt | Two-way streaming | Talk while the work is running. | >a-live | out
+- code | A2A on the command line | A tool so that coding agents can call other agents. | | out
+- chat | Better questions | Structured questions, and several rounds of negotiation. | >a-input | out
+- check | Proof that it works | The Inspector and a compatibility test kit. | | ok
+- puzzle | Official extensions | Clear steps from experiment to official. | >a-exttypes | ok
+why: The core is stable now. The work moves to live talk and to testing.
+go: a-1-1 now-timeline
+@ f-clock | The retirement clock | tiles | depr
+say: Old features get a warning first. Here is the earliest date each may go.
+- web | HTTP+SSE transport | Warned in March 2025. May go in a release from 3 September 2026. | >m-old-http | no
+- folder | Roots | Warned in July 2026. May go from 28 July 2027. | >m-old-features | warn
+- model | Sampling | Warned in July 2026. May go from 28 July 2027. | >m-sampling | warn
+- bell | Logging | Warned in July 2026. May go from 28 July 2027. | >m-old-features | warn
+- pen | Dynamic registration | Warned in July 2026. May go from 28 July 2027. | >m-register | warn
+- again | includeContext | Warned in November 2025. It goes with sampling. | >m-sampling | warn
+- scroll | A2A: history | The 1.1 candidate replaces it with timeline. Planned to go in 2.0. | >a-gen | warn
+why: Nothing has been removed under this policy yet. The dates say when it becomes allowed, not when it will happen.
+go: m-old-features now-lines

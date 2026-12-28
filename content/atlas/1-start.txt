@@ -1,0 +1,79 @@
+== s-why | start | Why any of this exists | model
+@ s-brain | A brain with no hands | flow | context
+say: An AI model only knows the text in front of it. It cannot open your calendar.
+n: you person 1,0 You; model model 1,1 AI model >s-hands; cal calendar 0,2 Your calendar >m-resources; mail mail 2,2 Your email >m-resources
+w: model>cal, model>mail
+> you>model | What is on today? | You ask a normal question.
+> model>cal | can't reach | The model has no way to look. Nothing connects it. | no
+> model>you | I don't know | So it guesses, or says it cannot help.
+why: A model turns text into text. Reading files, sending mail or booking a table needs ordinary software around it.
+go: s-hands s-cables
+@ s-hands | Giving the brain hands | flow | toolcall
+say: The model writes a request. Normal software does the work and hands the result back.
+n: you person 0,0 You; model model 2,0 AI model; app app 1,1 The app >m-cast; cal calendar 1,2 Calendar >m-tool-call
+> you>app | What is on today? | You talk to an app.
+> app>model | question + list of tools | The app shows the model your question and the tools it may ask for.
+> model>app | please run: get_events | The model does not act. It writes down what it wants.
+> app>cal | get_events(today) | The app does the real work.
+> cal>app | Lunch at 12 | The answer comes back as text.
+> app>model | Lunch at 12 | Now the model can read it.
+> model>app | You have lunch at 12 | The model writes a helpful answer.
+> app>you | You have lunch at 12 | This trick is called tool calling. Both protocols build on it.
+why: The model never touches your things itself. The app stands in between, so it can check, ask you, or refuse.
+go: s-loop m-tool-call
+@ s-loop | An agent is a loop | flow | agent
+say: Think, act, look, and think again, until the job is done.
+n: goal flag 1,0 Your goal; think model 0,1 Think; act tool 2,1 Act >m-tool-call; look eye 1,2 Look at the result
+> goal>think | plan a trip | You give a goal, not a list of steps.
+> think>act | check trains | It picks one next step.
+> act>look | 3 trains found | The step has a result.
+> look>think | which is cheapest? | It reads the result and decides again.
+> think>act | book the 9:40 | Round it goes.
+> act>look | booked | When the goal is reached, the loop stops.
+why: One answer is a guess. A loop lets the model notice mistakes and try something else.
+go: a-colleague m-tool-call
+@ s-cables | The cable mess | versus | mxn
+say: Every app needed its own cable to every service. One shared plug fixes that.
+A: Before: a cable for each pair
+n: a1 app 0,0 App 1; a2 app 1,0 App 2; a3 app 2,0 App 3; b1 mail 0,2 Email; b2 file 1,2 Files; b3 calendar 2,2 Calendar
+w: a1>b1, a1>b2, a1>b3, a2>b1, a2>b2, a2>b3, a3>b1, a3>b2, a3>b3
+> a1>b1 | custom code | App 1 needs special code for email.
+> a1>b2 | more custom code | And different code for files.
+> a3>b3 | and again | Three apps and three services need nine separate cables.
+B: After: one shared plug
+n: a1 app 0,0 App 1; a2 app 1,0 App 2; a3 app 2,0 App 3; p plug 1,1 One standard >m-one-line; b1 mail 0,2 Email; b2 file 1,2 Files; b3 calendar 2,2 Calendar
+w: a1>p, a2>p, a3>p, p>b1, p>b2, p>b3
+> a1>p | same plug | Each app learns the standard once.
+> p>b2 | same plug | Each service learns it once.
+> a3>p | new app? | Add an app and it reaches everything. Six plugs do the work of nine cables.
+why: With 10 apps and 100 services the old way needs 1,000 cables. The shared way needs 110 plugs.
+go: s-protocol m-one-line
+@ s-protocol | What a protocol is | stack | protocol
+say: A protocol is an agreement, so two strangers can work together.
+- chat | What a message looks like | Both sides write in the same shape. | >s-json
+- list | What you may ask | A fixed set of requests, each with a name. | >m-methods
+- branch | What happens next | Who speaks, when, and what a reply means. | >m-journey
+- shield | What is not allowed | Rules that keep people safe. | >m-consent
+- calendar | Which edition | Agreements change, so each edition has a name. | >now-timeline
+why: Your phone and a stranger's phone can call each other because both follow the same rules. Nobody had to meet first.
+go: s-json s-two
+@ s-json | The message shape both share | tiles | jsonrpc messagetypes
+say: JSON-RPC is a small set of note cards. There are only four kinds.
+- chat | Request | "Please do this." It has an id, so the answer can find its way back. | >m-request | in
+- check | Result | "Done. Here it is." It carries the same id. | >m-results | ok
+- cross | Error | "I could not." A number and a sentence say why. | >m-errors | no
+- bell | Notification | "Just so you know." No id, so no reply is expected. | >m-notifs | warn
+~ {"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"get_events"}}
+why: The id is a coat-check ticket. Many requests can be open at once, and each answer still finds its owner.
+go: m-request a-bindings
+@ s-two | Down and across | flow | mcpline a2aline
+say: MCP goes down, from an AI app to its tools. A2A goes across, from one agent to another.
+n: you person 0,0 You; me agent 0,1 Your agent >m-cast; other agent 2,1 Another company's agent >a-actors; t1 tool 0,2 Your tools >m-tool-call; t2 db 2,2 Their tools >a-opaque
+> you>me | plan my trip | One agent works for you.
+> me>t1 | MCP: check calendar | It uses its own tools through MCP. | in
+> t1>me | free on Friday | Straight down and back up.
+> me>other | A2A: book a hotel | It asks a different agent for help through A2A. | out
+> other>t2 | its own business | You cannot see how the other agent works.
+> other>me | A2A: booked | You get the result, and that is all you need. | out
+why: Tools are simple and predictable. Agents think, ask questions and take time. They need different rules.
+go: m-one-line a-colleague vs-main

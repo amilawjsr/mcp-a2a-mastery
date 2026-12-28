@@ -8,7 +8,7 @@ export const chrome=()=>puppeteer.launch({executablePath:process.env.CHROME||'/A
 export async function open(b,url,{w=375,h=812,dark=false,still=false}={}){const c=await b.createBrowserContext(),p=await c.newPage();await p.setViewport({width:w,height:h,deviceScaleFactor:2,isMobile:w<700,hasTouch:w<700});
   await p.emulateMediaFeatures([{name:'prefers-color-scheme',value:dark?'dark':'light'},{name:'prefers-reduced-motion',value:still?'reduce':'no-preference'}]);
   p.errs=[];p.on('pageerror',e=>p.errs.push('page: '+e.message));p.on('console',m=>m.type()==='error'&&p.errs.push('console: '+m.text()));p.on('requestfailed',r=>p.errs.push('failed: '+r.url()));p.on('request',r=>{if(!r.url().startsWith(url)&&!/^(data|blob):/.test(r.url()))p.errs.push('outside request: '+r.url())});
-  await p.goto(url);await p.waitForFunction('window.__READY__');return p}
+  await p.goto(url);await p.waitForFunction('window.__READY__',{timeout:8000}).catch(()=>{throw new Error('The app did not start. '+p.errs.join(' | '))});return p}
 export const goto=(p,h)=>p.evaluate(h=>new Promise(r=>{if(location.hash===h)return r();addEventListener('hashchange',()=>setTimeout(r,30),{once:true});location.hash=h}),'#/'+h);
 // ends a finished test; a browser that is slow to close must not hold it up
 export const done=async(b,s)=>{await Promise.race([(async()=>{await b.close();await s.close()})(),new Promise(r=>setTimeout(r,4000))]);process.exit(0)};

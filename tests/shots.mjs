@@ -1,7 +1,7 @@
 // Saves screenshots of every kind of screen to shots/
 import fs from 'node:fs';import {serve,chrome,open,goto,root} from './lib.mjs';
 fs.mkdirSync(root+'shots',{recursive:true});const s=await serve(),b=await chrome();
-const L={home:'',stage:'stage/signal',idea:'idea/mrtr',map:'map',mapsel:'map/authflow',quiz:'quiz',recall:'recall/fog',recallh:'recall',progress:'progress',scores:'scores',search:'search',library:'library',home2:''};
+const L={home:'study',stage:'stage/signal',idea:'idea/mrtr',map:'ideas',mapsel:'ideas/authflow',quiz:'quiz',recall:'recall/fog',recallh:'recall',progress:'progress',scores:'scores',search:'search',library:'library',home2:''};
 await Promise.all([['light',{}],['dark',{dark:true}],['desk',{w:1280,h:860}]].map(async([n,o])=>{const p=await open(b,s.url,o);
   for(const[k,h]of Object.entries(L)){if(k==='recall')await p.evaluate(()=>{const S=__T.S;__T.I.slice(0,30).forEach((i,n)=>{S.see(i.id);if(n<22)S.answer(__T.Q.find(q=>q.idea===i.id),n%5>0);if(n<9)S.s.ideas[i.id].m=1});S.gate('fog',9,10);S.record({k:'gate',title:'Gate: Fog',ok:9,n:10})});await goto(p,h);if(k==='search'){await p.type('#sq','token')}await new Promise(r=>setTimeout(r,k==='idea'?2600:350));await p.screenshot({path:`${root}shots/${n}-${k}.png`,fullPage:!['map','mapsel'].includes(k)})}
   const run=async(k,id,cur)=>{await p.evaluate((k,id,cur)=>__T.S.run(k,{i:0,marks:[],seed:'b',cur:null,kind:'walk',stage:'fog',title:'T',steps:[id.startsWith('@')?['teach',id.slice(1)]:['q',id],['q',id]],fb:true}),k,id,cur);await goto(p,'run/'+k);await new Promise(r=>setTimeout(r,300))};

@@ -1,0 +1,120 @@
+# date | lane (mcp, a2a, both) | id | name | headline | status(live, future, event)
+# + added  ~ changed  ! deprecated  - removed   text | >scene
+2024-08 | mcp | - | The spark | An engineer at Anthropic, tired of copying text between two windows, pitches an idea to a colleague. | event
+2024-11-05 | mcp | mcp-2024-11-05 | MCP 2024-11-05 | The first edition. Opened to the world on 25 November 2024. | live
++ Tools, resources and prompts | >m-control
++ Sampling: servers may borrow the model | >m-sampling
++ Roots: which folders matter | >m-old-features
++ An opening handshake and sessions | >m-stateless
++ stdio, for servers on your computer | >m-stdio
++ HTTP+SSE, for servers on the web | >m-old-http
+2025-03-26 | mcp | mcp-2025-03-26 | MCP 2025-03-26 | The web edition: sign-in and one address. | live
++ Sign-in, built on OAuth 2.1 | >m-authflow
++ Streamable HTTP | >m-http
++ Sending several messages in one batch
++ Hints about what a tool does | >m-hints
++ Audio | >m-results
++ Words beside the progress number | >m-progress
++ An ability called completions | >m-completion
+! HTTP+SSE | >m-old-http
+2025-03-26 | both | - | OpenAI adopts MCP | OpenAI announces support, first in its Agents SDK. | event
+2025-04-09 | a2a | - | A2A is announced | Google presents it with more than 50 partners, as a complement to MCP. | event
+2025-05-19 | a2a | a2a-0-1 | A2A 0.1.0 | The first numbered version. | live
++ Agent Card | >a-card
++ Tasks, messages, parts and artifacts | >a-nouns
++ Streaming and call-backs | >a-three
++ JSON-RPC over HTTP | >a-bindings
+2025-06-18 | mcp | mcp-2025-06-18 | MCP 2025-06-18 | The safety edition. | live
++ Asking the user: elicitation | >m-elicit
++ Structured results | >m-structured
++ Links to resources in results | >m-results
++ Passes made for one server only | >m-audience
++ Signposts to the sign-in service | >m-chain
++ A version header on every web request | >m-version
++ Friendly titles | >m-tool-anatomy
+- Batches of messages
+2025-06-23 | a2a | - | A2A moves to the Linux Foundation | Google hands it over to a neutral home. | event
+2025-06-30 | a2a | a2a-0-2 | A2A 0.2.x | Seven small versions in two months, up to 0.2.6 in July 2025. | live
++ gRPC and REST versions | >a-bindings
++ Extensions | >a-ext
++ Pointing back to earlier tasks | >a-refine
++ Several addresses on one card | >a-interfaces
++ Several call-backs for each task | >a-pushcrud
+~ Finished tasks cannot be restarted | >a-sealed
+2025-07-30 | a2a | a2a-0-3 | A2A 0.3.0 | The trust edition. | live
++ Signatures on cards | >a-signed
++ Certificates on both sides (mutual TLS) | >a-schemes
++ A method for the longer card | >a-extcard
+~ agent.json becomes agent-card.json | >a-wellknown
+2025-08-29 | a2a | - | IBM's ACP joins A2A | Two agent protocols become one. | event | >vs-ibm
+2025-09-08 | mcp | - | The MCP Registry opens | A public list of servers, as a preview. | event | >m-registry
+2025-11-25 | mcp | mcp-2025-11-25 | MCP 2025-11-25 | The first birthday edition. | live
++ Tasks, as an experiment | >m-tasks
++ Sending users to a web page: URL elicitation | >m-elicit-url
++ An app can introduce itself with a web address | >m-register
++ Asking for more permission step by step | >m-scopes
++ OpenID Connect Discovery | >m-chain
++ Icons | >m-tool-anatomy
++ Tools inside sampling | >m-sampling
++ Better choice lists in forms | >m-elicit-fields
+~ JSON Schema 2020-12 is the default | >m-tool-anatomy
+~ Wrong values are reported so the model can fix them | >m-errors
+! Two includeContext options | >m-sampling
+2025-12-09 | both | - | A shared home is founded | The Agentic AI Foundation starts with MCP, goose and AGENTS.md. | event | >p-aaif
+2026-01-26 | mcp | - | MCP Apps | The first official extension: screens inside the chat. | event | >m-apps
+2026-03-12 | a2a | a2a-1-0 | A2A 1.0.0 | The first stable version. | live
++ ListTasks | >a-list
++ A tenant field: many agents, one address | >a-tenant
++ Sign-in codes for devices with no browser, and PKCE | >a-schemes
++ A list of addresses: supportedInterfaces | >a-interfaces
+~ One file, a2a.proto, is the source of truth | >a-layers
+~ One simple Part, not three kinds | >a-parts
+~ New names: message/send becomes SendMessage | >a-ops
+~ New state names: TASK_STATE_WORKING | >a-states
+~ /v1 leaves the web addresses | >a-paths
+- The kind label on objects | >a-parts
+- The final flag on status events | >a-stream
+- Two unsafe OAuth flows | >a-schemes
+2026-05-28 | a2a | a2a-1-0-1 | A2A 1.0.1 | Small fixes. The meaning stays the same. | live
+~ application/a2a+json is the preferred label | >a-headers
+~ Clearer error rules and status examples | >a-errors
+2026-07-28 | mcp | mcp-2026-07-28 | MCP 2026-07-28 | The biggest change so far: every request stands alone. This is today's edition. | live
++ server/discover | >m-discover
++ Asking again with more: MRTR | >m-mrtr
++ subscriptions/listen | >m-listen
++ Labels on the outside: Mcp-Method and Mcp-Name | >m-headers
++ Use-by dates on lists | >m-cache
++ Extensions, as a formal part | >m-ext
++ Checking who sent the sign-in code | >m-issuer
++ Tracing keys in _meta | >m-meta
+~ Tasks move from the core to an extension | >m-tasks
+~ Closing the stream now cancels | >m-cancel
+~ Resource not found is now -32602 | >m-errors
+! Sampling | >m-sampling
+! Roots | >m-old-features
+! Logging | >m-old-features
+! Dynamic client registration | >m-register
+- The initialize handshake | >m-stateless
+- Sessions | >m-handles
+- The GET stream, and resuming a broken stream | >m-sse
+- ping, logging/setLevel and resources/subscribe | >m-methods
+2026-08-27 | a2a | - | A2A joins the same home | Both protocols now live in the Agentic AI Foundation. | event | >p-aaif
+2026-10 | mcp | - | Skills reach beta | Servers can teach as well as do. | event | >m-skills
+2026-10-29 | a2a | a2a-1-1 | A2A 1.1.0-rc | A release candidate: the live edition. Not final. | rc
++ SendLiveMessage: both sides talk at once | >a-live
++ A change counter: generation | >a-gen
++ One ordered record: timeline | >a-gen
++ Clients can hand over artifacts | >a-artifact
+~ AI Catalog is the preferred way to be found | >a-discover
+~ Joining a live view uses GET | >a-resub
+! history, in favour of timeline | >a-history
+2026-11-20 | mcp | - | Events reach beta | Agents can wake up when something happens. | event | >m-events
+2026-12-29 | both | - | You are here | Facts in this atlas were checked on this day. | now
+2027-03-30 | mcp | mcp-2027-03 | Next MCP edition | Planned. The first on a fixed six-month timetable. | future
++ Planned: a clearer shape for tool results | >f-mcp-roadmap
++ Planned: finding tools bit by bit | >m-progressive
++ Planned: HTTP over stdio | >m-stdio
++ Planned: passes that cannot be stolen (DPoP) | >f-mcp-roadmap
+2027-07-28 | mcp | - | The first retirements may begin | From this day, roots, sampling, logging and dynamic registration may be removed in a release. | future | >f-clock
+2027-09-28 | mcp | - | The MCP edition after that | Planned. | future | >f-release
+2028-03-28 | mcp | - | And the one after that | Planning for it starts in late July 2027. | future | >f-release
